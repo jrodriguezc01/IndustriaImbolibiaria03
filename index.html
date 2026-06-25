@@ -2,607 +2,512 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <meta name="slides-format" content="viewport">
-    <title>Interrogación 03 — Fondo Multifamily Gran Santiago</title>
+    <title>Interrogación 03 — Multifamily Gran Santiago</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">
         @theme {
-            --color-bg: #FFFFFF;
-            --color-bg-deep: #F5F7FB;
-            --color-surface: #E6E6E6;
-            --color-text: #1a1a2e;
-            --color-text-secondary: #55565A;
-            --color-text-muted: #7a7a8a;
-            --color-accent-1: #2F7CE1;
-            --color-accent-2: #0047BA;
-            --color-accent-3: #04C9FB;
-            --color-accent-4: #FDD902;
-            --color-glass-bg: rgba(255,255,255,0.92);
-            --color-glass-border: rgba(47,124,225,0.15);
+            --color-bg: #FAFBFF; --color-bg-deep: #F0F4FF; --color-surface: #FFFFFF;
+            --color-text: #0D1B3E; --color-text-secondary: #2D3A5A; --color-text-muted: #55565A;
+            --color-accent-1: #2F7CE1; --color-accent-2: #0047BA; --color-accent-3: #04C9FB;
+            --color-yellow: #FDD902;
+            --color-glass-bg: rgba(255,255,255,0.88); --color-glass-border: rgba(47,124,225,0.12);
             --color-vignette: rgba(0,0,0,0.04);
-            --font-display: 'Cormorant Garamond', Georgia, serif;
-            --font-body: 'Manrope', system-ui, sans-serif;
+            --font-display: "Cormorant Garamond", Georgia, serif;
+            --font-body: "Manrope", system-ui, sans-serif;
         }
     </style>
     <style>
-        :root {
-            --color-bg: #FFFFFF;
-            --color-text: #1a1a2e;
-            --glow-color-rgb: 47,124,225;
-            --inst-blue: #2F7CE1;
-            --inst-dark: #0047BA;
-            --inst-cyan: #04C9FB;
-            --inst-yellow: #FDD902;
-            --inst-gray: #55565A;
-            --inst-lgray: #E6E6E6;
-        }
-        *, *::before, *::after { box-sizing: border-box; }
-        html, body { background: #FFFFFF; margin: 0; }
-        body { font-family: var(--font-body); color: var(--color-text); overflow: hidden; height: 100vh; width: 100vw; }
-        .deck { width: 100vw; height: 100vh; position: relative; }
-        .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: scale(0.97); transition: opacity 0.6s ease, transform 0.6s ease; pointer-events: none; overflow: hidden; }
-        .slide.active { opacity: 1; transform: scale(1); pointer-events: all; }
-        .slide > .content { position: relative; z-index: 2; width: 100%; max-width: 1160px; padding: clamp(1.2rem, 3vw, 3rem); }
-        .nav-controls { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; z-index: 200; background: rgba(255,255,255,0.95); backdrop-filter: blur(12px); padding: 8px 20px; border-radius: 40px; border: 1.5px solid rgba(47,124,225,0.2); box-shadow: 0 2px 16px rgba(47,124,225,0.1); }
-        .nav-btn { width: 36px; height: 36px; border: none; background: rgba(47,124,225,0.08); color: #2F7CE1; border-radius: 50%; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
-        .nav-btn:hover { background: rgba(47,124,225,0.18); }
-        .slide-dots { display: flex; gap: 7px; }
-        .slide-dots .dot { width: 9px; height: 9px; border-radius: 50%; background: #E6E6E6; cursor: pointer; transition: background 0.3s, transform 0.3s; }
-        .slide-dots .dot.active { background: #2F7CE1; transform: scale(1.3); }
-        .slide-counter { font-size: 0.78rem; color: #55565A; min-width: 38px; text-align: center; font-family: 'Manrope', sans-serif; }
-        .reveal { opacity: 0; transform: translateY(18px); }
-        /* Top blue stripe */
-        .top-stripe { position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, #0047BA 0%, #2F7CE1 40%, #04C9FB 70%, #FDD902 100%); z-index: 10; }
-        /* Bottom color blocks */
-        .bottom-blocks { position: absolute; bottom: 0; left: 0; right: 0; height: 6px; display: flex; z-index: 10; }
-        .bb-yellow { background: #FDD902; flex: 1; }
-        .bb-gray { background: #55565A; flex: 1; }
-        .bb-dark { background: #0047BA; flex: 1; }
-        .bb-cyan { background: #04C9FB; flex: 1; }
-        .bb-blue { background: #2F7CE1; flex: 1; }
-        /* Side vertical accent */
-        .left-accent { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, #2F7CE1 0%, #0047BA 100%); z-index: 5; }
-        /* Card styles */
-        .card-inst { background: #FFFFFF; border: 1.5px solid rgba(47,124,225,0.18); border-radius: 10px; box-shadow: 0 2px 14px rgba(47,124,225,0.08); transition: transform 0.2s, box-shadow 0.2s; }
-        .card-inst:hover { transform: translateY(-3px); box-shadow: 0 6px 24px rgba(47,124,225,0.14); }
-        .card-accent { border-left: 4px solid #2F7CE1; }
-        .card-accent-cyan { border-left: 4px solid #04C9FB; }
-        .card-accent-yellow { border-left: 4px solid #FDD902; }
-        .card-accent-dark { border-left: 4px solid #0047BA; }
-        /* Stat highlight */
-        .stat-num { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; color: #2F7CE1; font-family: 'Cormorant Garamond', serif; line-height: 1; }
-        .stat-label { font-size: 0.72rem; color: #55565A; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
-        /* Table */
-        .tbl { width: 100%; border-collapse: collapse; }
-        .tbl th { background: #2F7CE1; color: #fff; padding: 8px 12px; font-size: 0.75rem; text-align: left; font-weight: 600; letter-spacing: 0.05em; }
-        .tbl td { padding: 7px 12px; font-size: 0.78rem; border-bottom: 1px solid #E6E6E6; color: #55565A; }
-        .tbl tr:hover td { background: rgba(47,124,225,0.04); }
-        .tbl .highlight-row td { background: rgba(47,124,225,0.06); color: #0047BA; font-weight: 600; }
-        /* Section heading decoration */
-        .section-label { font-size: 0.68rem; color: #2F7CE1; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; margin-bottom: 4px; }
-        /* Bar fill animation */
-        .bar-track { background: #E6E6E6; border-radius: 4px; height: 10px; overflow: hidden; }
-        .bar-fill { height: 100%; border-radius: 4px; width: 0%; transition: width 0.8s ease; }
-        /* Map */
-        #map-container { width: 100%; height: 100%; border-radius: 8px; overflow: hidden; z-index: 0; }
-        /* Gradient text */
-        .gradient-heading { background: linear-gradient(135deg, #0047BA 0%, #2F7CE1 50%, #04C9FB 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-        /* Slide-specific BG tints */
-        .slide-tint { background: linear-gradient(160deg, #FFFFFF 0%, #F0F6FF 100%); }
-        /* Logo / hero initials */
-        .logo-circle { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #0047BA, #2F7CE1); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 700; color: white; margin: 0 auto; box-shadow: 0 4px 24px rgba(47,124,225,0.3); }
-        /* Icon badge */
-        .icon-badge { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
-        .icon-blue { background: rgba(47,124,225,0.1); }
-        .icon-cyan { background: rgba(4,201,251,0.1); }
-        .icon-yellow { background: rgba(253,217,2,0.15); }
-        .icon-dark { background: rgba(0,71,186,0.1); }
-        /* NOI Calculation box */
-        .calc-box { background: linear-gradient(135deg, #F0F6FF 0%, #E8F4FF 100%); border: 1.5px solid rgba(47,124,225,0.2); border-radius: 10px; padding: 16px 20px; }
-        .calc-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dashed rgba(47,124,225,0.2); }
-        .calc-row:last-child { border-bottom: none; }
-        .calc-total { background: #2F7CE1; color: white; border-radius: 8px; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
-        /* Valuation hero */
-        .val-hero { background: linear-gradient(135deg, #0047BA 0%, #2F7CE1 60%, #04C9FB 100%); border-radius: 14px; padding: 28px; color: white; text-align: center; }
-        /* Noise */
-        .slide::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); background-size: 256px 256px; opacity: 0.025; }
-        /* Watermark BG pattern */
-        .bg-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(47,124,225,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(47,124,225,0.04) 1px, transparent 1px); background-size: 40px 40px; z-index: 0; pointer-events: none; }
-        /* UF badge */
-        .uf-badge { background: linear-gradient(135deg, #FDD902, #f5c800); color: #1a1a2e; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; }
-        /* Leaflet override */
-        .leaflet-container { font-family: 'Manrope', sans-serif; }
-        /* Progress bar commune */
-        .commune-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-        .commune-name { width: 140px; font-size: 0.78rem; font-weight: 600; color: #55565A; flex-shrink: 0; }
-        .commune-bar-wrap { flex: 1; }
-        .commune-score { width: 44px; font-size: 0.78rem; font-weight: 700; color: #2F7CE1; text-align: right; flex-shrink: 0; }
-        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; } }
+        :root { --color-bg:#FAFBFF; --color-text:#0D1B3E; --color-accent-1:#2F7CE1; --color-accent-2:#0047BA; --color-accent-3:#04C9FB; --color-yellow:#FDD902; --glow-color-rgb:47,124,225; }
+        *,*::before,*::after{box-sizing:border-box;}
+        html,body{background:var(--color-bg);margin:0;padding:0;}
+        body{font-family:"Manrope",system-ui,sans-serif;color:var(--color-text);overflow:hidden;height:100vh;width:100vw;}
+        .deck{width:100vw;height:100vh;position:relative;}
+        .slide{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--color-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:scale(0.97);transition:opacity 0.65s ease,transform 0.65s ease;pointer-events:none;overflow:hidden;}
+        .slide.active{opacity:1;transform:scale(1);pointer-events:all;}
+        .slide>.content{position:relative;z-index:2;width:100%;max-width:1700px;padding:clamp(0.8rem,2vw,2.5rem);box-sizing:border-box;}
+        .slide::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,0.03) 100%);}
+        .nav-controls{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;z-index:1000;background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);padding:8px 22px;border-radius:40px;border:1.5px solid rgba(47,124,225,0.18);box-shadow:0 4px 20px rgba(47,124,225,0.12);}
+        .nav-btn{width:36px;height:36px;border:none;background:rgba(47,124,225,0.08);color:#2F7CE1;border-radius:50%;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.2s,transform 0.2s;}
+        .nav-btn:hover{background:rgba(47,124,225,0.18);transform:scale(1.1);}
+        .slide-dots{display:flex;gap:7px;}
+        .slide-dots .dot{width:8px;height:8px;border-radius:50%;background:rgba(47,124,225,0.2);cursor:pointer;transition:background 0.3s,transform 0.3s;}
+        .slide-dots .dot.active{background:#2F7CE1;transform:scale(1.35);}
+        .slide-counter{font-size:0.75rem;color:#55565A;min-width:36px;text-align:center;font-family:"Manrope",sans-serif;font-weight:600;}
+        .reveal{opacity:0;transform:translateY(18px);}
+        @keyframes float-slow{0%{transform:translate(0,0) scale(1);}25%{transform:translate(50px,-40px) scale(1.1);}50%{transform:translate(-30px,35px) scale(0.92);}75%{transform:translate(40px,15px) scale(1.06);}100%{transform:translate(0,0) scale(1);}}
+        @keyframes float-drift{0%{transform:translate(0,0) scale(1) rotate(0deg);}33%{transform:translate(-40px,-50px) scale(1.12) rotate(2deg);}66%{transform:translate(35px,25px) scale(0.9) rotate(-1.5deg);}100%{transform:translate(0,0) scale(1) rotate(0deg);}}
+        @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+        .gradient-mesh{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+        .blob{position:absolute;border-radius:50%;filter:blur(70px);animation:float-slow 12s ease-in-out infinite;}
+        .blob:nth-child(2){animation:float-drift 16s ease-in-out infinite;}
+        .blob:nth-child(3){animation:float-slow 20s ease-in-out infinite reverse;}
+        .franja-bottom{position:absolute;bottom:0;left:0;right:0;height:7px;z-index:10;display:flex;}
+        .franja-bottom span{flex:1;}
+        .borde-top{position:absolute;top:0;left:0;right:0;height:4px;background:#2F7CE1;z-index:10;}
+        .inst-card{background:#FFFFFF;border:1.5px solid rgba(47,124,225,0.14);border-radius:10px;box-shadow:0 2px 16px rgba(47,124,225,0.08);padding:1.2rem 1.4rem;transition:transform 0.2s,box-shadow 0.2s;}
+        .inst-card:hover{transform:translateY(-3px);box-shadow:0 6px 24px rgba(47,124,225,0.16);}
+        .accent-bar{width:36px;height:3px;border-radius:2px;margin-bottom:0.6rem;}
+        .bar-track{height:10px;background:rgba(47,124,225,0.1);border-radius:99px;overflow:hidden;}
+        .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#2F7CE1,#04C9FB);width:0%;transition:width 0.7s ease;}
+        #map{width:100%;height:62vh;border-radius:10px;border:1.5px solid rgba(47,124,225,0.18);z-index:3;}
+        .comp-table{width:100%;border-collapse:collapse;font-size:clamp(0.68rem,1vw,0.84rem);}
+        .comp-table th{background:#2F7CE1;color:#fff;font-weight:700;padding:0.5rem 0.75rem;text-align:left;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.05em;}
+        .comp-table td{padding:0.45rem 0.75rem;border-bottom:1px solid rgba(47,124,225,0.08);color:#2D3A5A;}
+        .comp-table tr:last-child td{border-bottom:none;}
+        .comp-table tr.highlight td{background:rgba(47,124,225,0.06);font-weight:700;color:#0047BA;}
+        .comp-table tr:hover td{background:rgba(47,124,225,0.04);}
+        .noi-row{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 1rem;border-radius:8px;margin-bottom:0.4rem;}
+        .noi-label{font-size:0.82rem;font-weight:600;color:#2D3A5A;}
+        .noi-value{font-size:0.92rem;font-weight:800;color:#0047BA;font-family:"Manrope",sans-serif;}
+        .noi-row.highlight{background:linear-gradient(135deg,#2F7CE1 0%,#0047BA 100%);}
+        .noi-row.highlight .noi-label,.noi-row.highlight .noi-value{color:#FFFFFF;}
+        .badge{display:inline-flex;align-items:center;gap:0.35rem;padding:0.25rem 0.75rem;border-radius:99px;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;}
+        .particle-canvas{position:absolute;inset:0;z-index:1;pointer-events:none;}
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.1ms!important;}}
     </style>
 </head>
 <body>
-
+<div class="mouse-spotlight" style="position:fixed;inset:0;z-index:99;pointer-events:none;"></div>
 <div class="deck">
 
-    <!-- ===================== SLIDE 1: PORTADA ===================== -->
-    <div class="slide active" data-slide="1">
-        <div class="top-stripe"></div>
-        <div class="bottom-blocks"><div class="bb-yellow"></div><div class="bb-gray"></div><div class="bb-dark"></div><div class="bb-cyan"></div><div class="bb-blue"></div></div>
-        <div class="left-accent"></div>
-        <div class="bg-grid"></div>
-        <!-- Right decorative circles -->
-        <div style="position:absolute;right:-80px;top:50%;transform:translateY(-50%);width:380px;height:380px;border-radius:50%;background:linear-gradient(135deg,rgba(47,124,225,0.06),rgba(4,201,251,0.06));pointer-events:none;z-index:0;"></div>
-        <div style="position:absolute;right:60px;top:30%;width:180px;height:180px;border-radius:50%;background:rgba(253,217,2,0.06);pointer-events:none;z-index:0;"></div>
-        <div class="content" style="padding-left:clamp(2rem,6vw,6rem);">
-            <div class="reveal" style="margin-bottom:18px;">
-                <div class="logo-circle">ECI</div>
+<!-- SLIDE 1: PORTADA -->
+<div class="slide slide-1 active" data-slide="1" style="background:#FFFFFF;">
+<div class="borde-top"></div>
+<div class="gradient-mesh">
+    <div class="blob" style="width:600px;height:600px;top:-150px;right:-120px;background:#2F7CE1;opacity:0.07;"></div>
+    <div class="blob" style="width:400px;height:400px;bottom:-100px;left:-80px;background:#04C9FB;opacity:0.06;"></div>
+    <div class="blob" style="width:280px;height:280px;top:35%;left:20%;background:#0047BA;opacity:0.05;"></div>
+</div>
+<canvas class="particle-canvas"></canvas>
+<div class="content" style="max-width:100%;width:100%;">
+    <div style="display:grid;grid-template-columns:300px 1fr;gap:3.5rem;align-items:center;">
+        <div class="reveal" style="border-right:3px solid #2F7CE1;padding-right:2.5rem;">
+            <div style="font-size:3.5rem;margin-bottom:1rem;">🏛️</div>
+            <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.14em;color:#55565A;margin-bottom:0.4rem;">Pontificia Universidad Católica de Chile</div>
+            <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:#2F7CE1;margin-bottom:2rem;">Escuela de Construcción Civil</div>
+            <div style="font-size:0.68rem;color:#55565A;line-height:1.9;">
+                <div><strong>Curso:</strong> Gestión y Finanzas Inmobiliarias</div>
+                <div><strong>Interrogación:</strong> N° 03</div>
+                <div><strong>Período:</strong> Junio 2026</div>
             </div>
-            <p class="section-label reveal" style="margin-bottom:6px;">Escuela de Construcción Civil · PUC · CCO 3839 Industria Inmobiliaria</p>
-            <h1 class="font-display gradient-heading reveal" style="font-size:clamp(2.2rem,5.5vw,4.2rem);font-weight:700;line-height:1.1;margin-bottom:10px;">Asesoría de Inversión<br>Multifamily Gran Santiago</h1>
-            <p class="reveal" style="font-size:clamp(0.9rem,1.4vw,1.15rem);color:#55565A;max-width:560px;line-height:1.6;margin-bottom:24px;">Informe Ejecutivo para Fondo de Inversión Institucional<br>Renta Residencial · Segundo Semestre 2026</p>
-            <div class="reveal" style="display:flex;gap:12px;flex-wrap:wrap;">
-                <span style="background:rgba(47,124,225,0.08);border:1px solid rgba(47,124,225,0.2);border-radius:6px;padding:5px 14px;font-size:0.78rem;font-weight:600;color:#2F7CE1;">Interrogación 03</span>
-                <span style="background:rgba(4,201,251,0.08);border:1px solid rgba(4,201,251,0.2);border-radius:6px;padding:5px 14px;font-size:0.78rem;font-weight:600;color:#04C9FB;">Junio 2026</span>
-                <span style="background:rgba(253,217,2,0.15);border:1px solid rgba(253,217,2,0.3);border-radius:6px;padding:5px 14px;font-size:0.78rem;font-weight:600;color:#8a6d00;">1T 2026 · Datos BDO & Colliers</span>
+        </div>
+        <div>
+            <div class="reveal" style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.18em;color:#04C9FB;margin-bottom:1rem;">Informe Ejecutivo de Asesoría</div>
+            <h1 class="reveal" style="font-family:Cormorant Garamond,serif;font-size:clamp(3rem,5.5vw,5rem);font-weight:700;color:#0047BA;line-height:1.08;margin:0 0 1rem;">Inversión Multifamily<br>Gran Santiago</h1>
+            <div class="reveal" style="width:70px;height:4px;background:linear-gradient(90deg,#2F7CE1,#04C9FB);border-radius:2px;margin-bottom:1.4rem;"></div>
+            <p class="reveal" style="font-size:clamp(0.9rem,1.3vw,1.1rem);color:#55565A;line-height:1.75;max-width:560px;">Análisis de mercado, selección de comuna, valoración por capitalización directa y proyección patrimonial para fondo institucional — activo ≥ 21.000 m².</p>
+            <div class="reveal" style="display:flex;flex-wrap:wrap;gap:0.7rem;margin-top:2rem;">
+                <span class="badge" style="background:rgba(47,124,225,0.1);color:#0047BA;">📊 Análisis Mercado</span>
+                <span class="badge" style="background:rgba(4,201,251,0.1);color:#0078A8;">🗺 Selección Comuna</span>
+                <span class="badge" style="background:rgba(253,217,2,0.18);color:#7A6000;">💰 NOI</span>
+                <span class="badge" style="background:rgba(0,71,186,0.08);color:#0047BA;">📈 Cap Rate</span>
             </div>
         </div>
     </div>
+</div>
+<div class="franja-bottom"><span style="background:#FDD902;"></span><span style="background:#55565A;"></span><span style="background:#0047BA;"></span><span style="background:#04C9FB;"></span><span style="background:#2F7CE1;"></span></div>
+</div>
 
-    <!-- ===================== SLIDE 2: MERCADO MULTIFAMILY ===================== -->
-    <div class="slide slide-tint" data-slide="2">
-        <div class="top-stripe"></div>
-        <div class="bottom-blocks"><div class="bb-yellow"></div><div class="bb-gray"></div><div class="bb-dark"></div><div class="bb-cyan"></div><div class="bb-blue"></div></div>
-        <div class="content">
-            <p class="section-label reveal">1 · Análisis de Mercado</p>
-            <h2 class="font-display reveal" style="font-size:clamp(1.6rem,3.5vw,2.6rem);font-weight:700;color:#0047BA;margin-bottom:18px;">Multifamily Gran Santiago — 1T 2026</h2>
-            <!-- KPI Row -->
-            <div class="reveal" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;">
-                <div class="card-inst" style="padding:14px 16px;">
-                    <div class="stat-num">53.886</div>
-                    <div class="stat-label" style="margin-top:4px;">Unidades Totales</div>
-                    <div style="font-size:0.7rem;color:#04C9FB;margin-top:3px;">226 edificios · 22 comunas</div>
+<!-- SLIDE 2: MERCADO -->
+<div class="slide slide-2" data-slide="2">
+<div class="borde-top"></div>
+<div class="gradient-mesh">
+    <div class="blob" style="width:500px;height:500px;top:-100px;right:-80px;background:#2F7CE1;opacity:0.06;"></div>
+    <div class="blob" style="width:300px;height:58vh;bottom:-60px;left:-50px;background:#04C9FB;opacity:0.05;"></div>
+</div>
+<div class="content">
+    <div style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.3rem;" class="reveal">
+        <div style="width:4px;height:26px;background:linear-gradient(180deg,#2F7CE1,#04C9FB);border-radius:2px;"></div>
+        <span style="font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:0.16em;color:#55565A;">Parte 1 — Fundamentos del Mercado</span>
+    </div>
+    <h2 class="reveal" style="font-family:Cormorant Garamond,serif;font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:700;color:#0047BA;margin:0 0 0.3rem;">Mercado Multifamily — Gran Santiago</h2>
+    <p class="reveal" style="font-size:0.77rem;color:#55565A;margin-bottom:1.2rem;">Datos BDO Chile · 1T 2026 · En régimen · 226 edificios en operación</p>
+    <div class="reveal" style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.85rem;margin-bottom:1.2rem;">
+        <div class="inst-card" style="text-align:center;border-top:3px solid #2F7CE1;">
+            <div class="accent-bar" style="background:#2F7CE1;margin:0 auto;"></div>
+            <div style="font-size:clamp(1.5rem,2.8vw,2.1rem);font-weight:800;color:#0047BA;" data-count="53886">0</div>
+            <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#55565A;">Unidades totales</div>
+            <div style="font-size:0.6rem;color:#04C9FB;margin-top:0.15rem;">226 edificios</div>
+        </div>
+        <div class="inst-card" style="text-align:center;border-top:3px solid #04C9FB;">
+            <div class="accent-bar" style="background:#04C9FB;margin:0 auto;"></div>
+            <div style="font-size:clamp(1.5rem,2.8vw,2.1rem);font-weight:800;color:#0047BA;">95,6%</div>
+            <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#55565A;">Ocupación</div>
+            <div style="font-size:0.6rem;color:#04C9FB;margin-top:0.15rem;">Vacancia 4,4%</div>
+        </div>
+        <div class="inst-card" style="text-align:center;border-top:3px solid #0047BA;">
+            <div class="accent-bar" style="background:#0047BA;margin:0 auto;"></div>
+            <div style="font-size:clamp(1.5rem,2.8vw,2.1rem);font-weight:800;color:#0047BA;">0,265</div>
+            <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#55565A;">UF/m²/mes</div>
+            <div style="font-size:0.6rem;color:#04C9FB;margin-top:0.15rem;">+0,67% trim.</div>
+        </div>
+        <div class="inst-card" style="text-align:center;border-top:3px solid #FDD902;">
+            <div class="accent-bar" style="background:#FDD902;margin:0 auto;"></div>
+            <div style="font-size:clamp(1.5rem,2.8vw,2.1rem);font-weight:800;color:#0047BA;">4,12%</div>
+            <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#55565A;">Tasa hipotecaria</div>
+            <div style="font-size:0.6rem;color:#04C9FB;margin-top:0.15rem;">Mínimo desde 2021</div>
+        </div>
+    </div>
+    <div class="reveal" style="display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;">
+        <div>
+            <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#2F7CE1;margin-bottom:0.7rem;">🏠 Drivers de Demanda Estructural</div>
+            <div style="display:flex;flex-direction:column;gap:0.4rem;">
+                <div style="display:flex;align-items:center;gap:0.7rem;padding:0.42rem 0.8rem;background:#F0F4FF;border-radius:7px;border-left:3px solid #2F7CE1;">
+                    <span>📉</span>
+                    <div><div style="font-size:0.72rem;font-weight:700;color:#0047BA;">Déficit habitacional</div><div style="font-size:0.63rem;color:#55565A;">584.000–980.000 viviendas (MINVU/CEPAL)</div></div>
                 </div>
-                <div class="card-inst" style="padding:14px 16px;">
-                    <div class="stat-num">95,6%</div>
-                    <div class="stat-label" style="margin-top:4px;">Ocupación en Régimen</div>
-                    <div style="font-size:0.7rem;color:#04C9FB;margin-top:3px;">▲ Estabilizado sobre 95%</div>
+                <div style="display:flex;align-items:center;gap:0.7rem;padding:0.42rem 0.8rem;background:#F0F4FF;border-radius:7px;border-left:3px solid #04C9FB;">
+                    <span>🌍</span>
+                    <div><div style="font-size:0.72rem;font-weight:700;color:#0047BA;">Migración sostenida</div><div style="font-size:0.63rem;color:#55565A;">+7,5% inmigrantes en RM → demanda arriendo formal</div></div>
                 </div>
-                <div class="card-inst" style="padding:14px 16px;">
-                    <div class="stat-num">0,265</div>
-                    <div class="stat-label" style="margin-top:4px;">Canon Promedio UF/m²/mes</div>
-                    <div style="font-size:0.7rem;color:#04C9FB;margin-top:3px;">▲ +0,67% trim. vs. 4T2025</div>
-                </div>
-                <div class="card-inst" style="padding:14px 16px;">
-                    <div class="stat-num">UF 11,01</div>
-                    <div class="stat-label" style="margin-top:4px;">Ticket Promedio/Unidad</div>
-                    <div style="font-size:0.7rem;color:#04C9FB;margin-top:3px;">▲ +0,72% trimestral</div>
-                </div>
-            </div>
-            <!-- Factors + Canon por sector -->
-            <div class="reveal" style="display:grid;grid-template-columns:1.4fr 1fr;gap:14px;">
-                <div>
-                    <p style="font-size:0.72rem;font-weight:700;color:#2F7CE1;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">Factores Estructurales de Demanda</p>
-                    <div style="display:flex;flex-direction:column;gap:6px;">
-                        <div class="card-inst card-accent" style="padding:8px 12px;display:flex;align-items:center;gap:10px;">
-                            <div class="icon-badge icon-blue">🏘️</div>
-                            <div><div style="font-size:0.78rem;font-weight:700;color:#0047BA;">Déficit Habitacional</div><div style="font-size:0.72rem;color:#55565A;">584.000–980.000 viviendas pendientes en Chile</div></div>
-                        </div>
-                        <div class="card-inst card-accent-cyan" style="padding:8px 12px;display:flex;align-items:center;gap:10px;">
-                            <div class="icon-badge icon-cyan">🌍</div>
-                            <div><div style="font-size:0.78rem;font-weight:700;color:#0047BA;">Migración Sostenida</div><div style="font-size:0.72rem;color:#55565A;">Demanda continua de arriendo formal en zonas urbanas</div></div>
-                        </div>
-                        <div class="card-inst card-accent-yellow" style="padding:8px 12px;display:flex;align-items:center;gap:10px;">
-                            <div class="icon-badge icon-yellow">📉</div>
-                            <div><div style="font-size:0.78rem;font-weight:700;color:#0047BA;">Tasas Hipotecarias en Mínimo</div><div style="font-size:0.72rem;color:#55565A;">Encarecen acceso a compra, impulsan arriendo institucional</div></div>
-                        </div>
-                        <div class="card-inst card-accent-dark" style="padding:8px 12px;display:flex;align-items:center;gap:10px;">
-                            <div class="icon-badge icon-dark">📊</div>
-                            <div><div style="font-size:0.78rem;font-weight:700;color:#0047BA;">WACC Residencial 4,95%</div><div style="font-size:0.72rem;color:#55565A;">BDO 1T2026 · Sub-industria más baja del sector</div></div>
-                        </div>
-                    </div>
-                </div>
-                <div>
-                    <p style="font-size:0.72rem;font-weight:700;color:#2F7CE1;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">Canon Promedio por Zona (UF/m²/mes)</p>
-                    <div style="display:flex;flex-direction:column;gap:8px;">
-                        <div>
-                            <div style="display:flex;justify-content:space-between;font-size:0.75rem;margin-bottom:3px;"><span style="font-weight:600;color:#55565A;">Sector Oriente</span><span style="font-weight:700;color:#0047BA;">0,397</span></div>
-                            <div class="bar-track"><div class="bar-fill" data-width="100" style="background:linear-gradient(90deg,#0047BA,#2F7CE1);"></div></div>
-                        </div>
-                        <div>
-                            <div style="display:flex;justify-content:space-between;font-size:0.75rem;margin-bottom:3px;"><span style="font-weight:600;color:#55565A;">Promedio Mercado</span><span style="font-weight:700;color:#2F7CE1;">0,265</span></div>
-                            <div class="bar-track"><div class="bar-fill" data-width="67" style="background:linear-gradient(90deg,#2F7CE1,#04C9FB);"></div></div>
-                        </div>
-                        <div>
-                            <div style="display:flex;justify-content:space-between;font-size:0.75rem;margin-bottom:3px;"><span style="font-weight:600;color:#55565A;">Zona Central</span><span style="font-weight:700;color:#55565A;">0,230</span></div>
-                            <div class="bar-track"><div class="bar-fill" data-width="58" style="background:linear-gradient(90deg,#55565A,#7a7a8a);"></div></div>
-                        </div>
-                        <div>
-                            <div style="display:flex;justify-content:space-between;font-size:0.75rem;margin-bottom:3px;"><span style="font-weight:600;color:#55565A;">Zona Periférica</span><span style="font-weight:700;color:#55565A;">0,209</span></div>
-                            <div class="bar-track"><div class="bar-fill" data-width="53" style="background:linear-gradient(90deg,#E6E6E6,#b0b0b0);"></div></div>
-                        </div>
-                        <div style="margin-top:10px;padding:10px;background:rgba(47,124,225,0.06);border-radius:8px;border:1px solid rgba(47,124,225,0.15);">
-                            <p style="font-size:0.72rem;color:#55565A;line-height:1.5;margin:0;">🔍 <strong>+1,86% trim.</strong> en unidades nuevas · 4 edificios en 1T2026 (983 unidades). Tasa de cap rate neta sectorial: <strong>3,05%</strong>, con Lo Barnechea como peak en 4,7%.</p>
-                        </div>
-                    </div>
+                <div style="display:flex;align-items:center;gap:0.7rem;padding:0.42rem 0.8rem;background:#F0F4FF;border-radius:7px;border-left:3px solid #FDD902;">
+                    <span>🏷</span>
+                    <div><div style="font-size:0.72rem;font-weight:700;color:#0047BA;">Acceso difícil a compra</div><div style="font-size:0.63rem;color:#55565A;">Precios altos + crédito restringido → arriendo permanente</div></div>
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- ===================== SLIDE 3: SELECCIÓN DE COMUNA ===================== -->
-    <div class="slide" data-slide="3">
-        <div class="top-stripe"></div>
-        <div class="bottom-blocks"><div class="bb-yellow"></div><div class="bb-gray"></div><div class="bb-dark"></div><div class="bb-cyan"></div><div class="bb-blue"></div></div>
-        <div class="content">
-            <p class="section-label reveal">2 · Selección de Comuna</p>
-            <h2 class="font-display reveal" style="font-size:clamp(1.5rem,3.2vw,2.3rem);font-weight:700;color:#0047BA;margin-bottom:14px;">Comparativo de Comunas con Mayor Potencial</h2>
-            <div class="reveal" style="overflow-x:auto;margin-bottom:14px;">
-                <table class="tbl">
-                    <thead>
-                        <tr>
-                            <th>Criterio</th>
-                            <th>Estación Central</th>
-                            <th>Santiago Centro</th>
-                            <th style="background:#0047BA;">⭐ Ñuñoa</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Canon UF/m²/mes</strong></td>
-                            <td>~0,230</td>
-                            <td>~0,240</td>
-                            <td style="color:#0047BA;font-weight:700;">~0,310</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Vacancia estimada</strong></td>
-                            <td>~6–8% (alta oferta nueva)</td>
-                            <td>~5–7%</td>
-                            <td style="color:#0047BA;font-weight:700;">~4–5% (demanda consolidada)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Saturación oferta</strong></td>
-                            <td>Alta (10,56% stock total)</td>
-                            <td>Muy Alta (30,09% stock)</td>
-                            <td style="color:#0047BA;font-weight:700;">Media-Baja · sector oriente</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Perfil arrendatario</strong></td>
-                            <td>C2–C3 · alta rotación</td>
-                            <td>C2–C3 · mixto estudiantes</td>
-                            <td style="color:#0047BA;font-weight:700;">ABC1–C2 · profesional estable</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Ticket promedio/unidad</strong></td>
-                            <td>~UF 9,4</td>
-                            <td>~UF 9,4</td>
-                            <td style="color:#0047BA;font-weight:700;">~UF 23,8 (sector oriente)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Crecimiento precio compra</strong></td>
-                            <td>+1,2% trim.</td>
-                            <td>+0,8% trim.</td>
-                            <td style="color:#0047BA;font-weight:700;">+3,1% trim. (mayor apreciación)</td>
-                        </tr>
-                        <tr class="highlight-row">
-                            <td><strong>Puntaje global (1–10)</strong></td>
-                            <td>6,2</td>
-                            <td>5,8</td>
-                            <td>9,1 ✓</td>
-                        </tr>
-                    </tbody>
-                </table>
+        <div>
+            <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#2F7CE1;margin-bottom:0.7rem;">📈 Indicadores de Oferta (1T2026)</div>
+            <div style="display:flex;flex-direction:column;gap:0.5rem;">
+                <div><div style="display:flex;justify-content:space-between;margin-bottom:0.22rem;"><span style="font-size:0.7rem;font-weight:600;color:#2D3A5A;">Stock en régimen</span><span style="font-size:0.7rem;font-weight:800;color:#0047BA;">53.886 u.</span></div><div class="bar-track"><div class="bar-fill" data-width="100"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;margin-bottom:0.22rem;"><span style="font-size:0.7rem;font-weight:600;color:#2D3A5A;">Proyectos en desarrollo</span><span style="font-size:0.7rem;font-weight:800;color:#0047BA;">+18 edif.</span></div><div class="bar-track"><div class="bar-fill" data-width="62"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;margin-bottom:0.22rem;"><span style="font-size:0.7rem;font-weight:600;color:#2D3A5A;">Crecimiento anual stock</span><span style="font-size:0.7rem;font-weight:800;color:#0047BA;">+11,2%</span></div><div class="bar-track"><div class="bar-fill" data-width="45"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;margin-bottom:0.22rem;"><span style="font-size:0.7rem;font-weight:600;color:#2D3A5A;">Absorción (ocupación)</span><span style="font-size:0.7rem;font-weight:800;color:#04C9FB;">95,6%</span></div><div class="bar-track"><div class="bar-fill" data-width="96" style="background:linear-gradient(90deg,#04C9FB,#2F7CE1);"></div></div></div>
             </div>
-            <div class="reveal" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
-                <div class="card-inst card-accent-yellow" style="padding:10px 14px;">
-                    <div style="font-size:0.72rem;font-weight:700;color:#8a6d00;margin-bottom:3px;">🏆 RENTABILIDAD</div>
-                    <div style="font-size:0.82rem;color:#55565A;">Canon 34% sobre promedio mercado y 17% sobre zona central</div>
-                </div>
-                <div class="card-inst card-accent" style="padding:10px 14px;">
-                    <div style="font-size:0.72rem;font-weight:700;color:#2F7CE1;margin-bottom:3px;">🛡️ MENOR RIESGO</div>
-                    <div style="font-size:0.82rem;color:#55565A;">Perfil ABC1–C2 reduce morosidad y aumenta estabilidad de flujos</div>
-                </div>
-                <div class="card-inst card-accent-cyan" style="padding:10px 14px;">
-                    <div style="font-size:0.72rem;font-weight:700;color:#0094b5;margin-bottom:3px;">📈 PLUSVALÍA</div>
-                    <div style="font-size:0.82rem;color:#55565A;">Entorno consolidado con metro, equipamiento y alta demanda futura</div>
-                </div>
+            <div style="font-size:0.6rem;color:#55565A;margin-top:0.5rem;">Fuente: BDO Chile — Reporte Multifamily 1T 2026</div>
+        </div>
+    </div>
+</div>
+<div class="franja-bottom"><span style="background:#FDD902;"></span><span style="background:#55565A;"></span><span style="background:#0047BA;"></span><span style="background:#04C9FB;"></span><span style="background:#2F7CE1;"></span></div>
+</div>
+
+<!-- SLIDE 3: COMPARATIVO COMUNAS -->
+<div class="slide slide-3" data-slide="3">
+<div class="borde-top"></div>
+<div class="gradient-mesh">
+    <div class="blob" style="width:450px;height:450px;top:-80px;left:-60px;background:#04C9FB;opacity:0.05;"></div>
+    <div class="blob" style="width:300px;height:58vh;bottom:-50px;right:-40px;background:#2F7CE1;opacity:0.06;"></div>
+</div>
+<div class="content">
+    <div class="reveal" style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.2rem;">
+        <div style="width:4px;height:26px;background:linear-gradient(180deg,#2F7CE1,#04C9FB);border-radius:2px;"></div>
+        <span style="font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:0.16em;color:#55565A;">Parte 2 — Selección de Comuna</span>
+    </div>
+    <h2 class="reveal" style="font-family:Cormorant Garamond,serif;font-size:clamp(1.7rem,3.2vw,2.5rem);font-weight:700;color:#0047BA;margin:0 0 0.2rem;">Comparativo: Ñuñoa vs. Comunas Alternativas</h2>
+    <p class="reveal" style="font-size:0.75rem;color:#55565A;margin-bottom:0.9rem;">Criterios cuantitativos y cualitativos · 9 dimensiones de análisis · Fuente: BDO, Colliers, Portales inmobiliarios 2026</p>
+    <div class="reveal">
+        <table class="comp-table">
+            <thead><tr><th style="border-radius:6px 0 0 0;">Criterio</th><th style="background:#0047BA;">⭐ Ñuñoa</th><th>Estación Central</th><th style="border-radius:0 6px 0 0;">Santiago Centro</th></tr></thead>
+            <tbody>
+                <tr class="highlight"><td><strong>Canon arriendo (UF/m²/mes)</strong></td><td>0,310</td><td>0,230</td><td>0,250</td></tr>
+                <tr><td>Vacancia estimada</td><td>4,5%</td><td>6,8%</td><td>5,9%</td></tr>
+                <tr class="highlight"><td><strong>Precio dptos. nuevos (UF/m²)</strong></td><td>~78</td><td>~52</td><td>~60</td></tr>
+                <tr><td>Cap Rate implícito estimado</td><td>4,8%–5,5%</td><td>5,3%–6,5%</td><td>5,0%–6,2%</td></tr>
+                <tr><td>Conectividad Metro</td><td>L4 / L4A</td><td>L1 / L9</td><td>L1 / L2 / L5</td></tr>
+                <tr><td>Perfil arrendatario</td><td>ABC1–C2 · Profesional</td><td>C2–C3 · Estudiante/migrante</td><td>C2–C3 · Mixto</td></tr>
+                <tr><td>Rotación / Morosidad</td><td style="color:#22A84A;font-weight:700;">Baja</td><td style="color:#D97706;font-weight:700;">Alta</td><td style="color:#D97706;font-weight:700;">Media-alta</td></tr>
+                <tr><td>Crec. precio compra 1T2026</td><td style="color:#0047BA;font-weight:700;">+3,1% trim.</td><td>+1,4% trim.</td><td>+1,8% trim.</td></tr>
+                <tr><td>Entorno urbano / plusvalía</td><td style="color:#22A84A;font-weight:700;">Alto</td><td style="color:#D97706;font-weight:700;">Medio</td><td style="color:#D97706;font-weight:700;">Medio</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="reveal" style="margin-top:0.8rem;padding:0.75rem 1.1rem;background:rgba(47,124,225,0.07);border-radius:9px;border-left:4px solid #2F7CE1;">
+        <div style="font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#2F7CE1;margin-bottom:0.2rem;">✅ Conclusión — Comuna Seleccionada: Ñuñoa</div>
+        <div style="font-size:0.76rem;color:#2D3A5A;line-height:1.65;">Ñuñoa lidera en canon (+34,8% vs. Estación Central), menor vacancia y mayor crecimiento trimestral de precios (+3,1%). Su perfil ABC1–C2 garantiza baja rotación y morosidad, optimizando la estabilidad del flujo para el fondo institucional.</div>
+    </div>
+</div>
+<div class="franja-bottom"><span style="background:#FDD902;"></span><span style="background:#55565A;"></span><span style="background:#0047BA;"></span><span style="background:#04C9FB;"></span><span style="background:#2F7CE1;"></span></div>
+</div>
+
+<!-- SLIDE 4: MAPA -->
+<div class="slide slide-4" data-slide="4">
+<div class="borde-top"></div>
+<div class="gradient-mesh">
+    <div class="blob" style="width:400px;height:400px;top:-60px;right:-60px;background:#2F7CE1;opacity:0.05;"></div>
+</div>
+<div class="content" style="max-width:100%;width:100%;">
+    <div class="reveal" style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.2rem;">
+        <div style="width:4px;height:26px;background:linear-gradient(180deg,#2F7CE1,#04C9FB);border-radius:2px;"></div>
+        <span style="font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:0.16em;color:#55565A;">Parte 2 — Visualización Geoespacial</span>
+    </div>
+    <h2 class="reveal" style="font-family:Cormorant Garamond,serif;font-size:clamp(1.5rem,2.8vw,2.2rem);font-weight:700;color:#0047BA;margin:0 0 0.8rem;">Ubicación Estratégica — Ñuñoa y Comunas Comparadas</h2>
+    <div class="reveal" style="display:grid;grid-template-columns:1fr 250px;gap:1.1rem;align-items:start;">
+        <div id="map"></div>
+        <div style="display:flex;flex-direction:column;gap:0.65rem;">
+            <div style="font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#55565A;">Leyenda</div>
+            <div style="display:flex;flex-direction:column;gap:0.45rem;">
+                <div style="display:flex;align-items:center;gap:0.55rem;"><div style="width:14px;height:14px;background:#0047BA;border-radius:3px;opacity:0.85;flex-shrink:0;"></div><span style="font-size:0.69rem;font-weight:700;color:#0047BA;">⭐ Ñuñoa — Seleccionada</span></div>
+                <div style="display:flex;align-items:center;gap:0.55rem;"><div style="width:14px;height:14px;background:#2F7CE1;border-radius:3px;opacity:0.7;flex-shrink:0;"></div><span style="font-size:0.69rem;color:#2D3A5A;">Estación Central</span></div>
+                <div style="display:flex;align-items:center;gap:0.55rem;"><div style="width:14px;height:14px;background:#55565A;border-radius:3px;opacity:0.6;flex-shrink:0;"></div><span style="font-size:0.69rem;color:#2D3A5A;">Santiago Centro</span></div>
+                <div style="display:flex;align-items:center;gap:0.55rem;"><div style="width:14px;height:14px;background:#04C9FB;border-radius:3px;opacity:0.5;flex-shrink:0;"></div><span style="font-size:0.69rem;color:#2D3A5A;">Zona Oriente (ref.)</span></div>
+                <div style="display:flex;align-items:center;gap:0.55rem;"><div style="width:12px;height:12px;background:#FDD902;border-radius:50%;border:2px solid #333;flex-shrink:0;"></div><span style="font-size:0.69rem;color:#2D3A5A;">Estación Metro</span></div>
+            </div>
+            <div style="height:1px;background:rgba(47,124,225,0.15);"></div>
+            <div style="font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#55565A;">Ñuñoa — KPIs</div>
+            <div style="display:flex;flex-direction:column;gap:0.35rem;">
+                <div class="inst-card" style="padding:0.45rem 0.7rem;"><div style="font-size:0.6rem;color:#55565A;">Canon arriendo</div><div style="font-size:0.82rem;font-weight:800;color:#0047BA;">0,310 UF/m²/mes</div></div>
+                <div class="inst-card" style="padding:0.45rem 0.7rem;"><div style="font-size:0.6rem;color:#55565A;">Precio venta nuevos</div><div style="font-size:0.82rem;font-weight:800;color:#0047BA;">~78 UF/m²</div></div>
+                <div class="inst-card" style="padding:0.45rem 0.7rem;"><div style="font-size:0.6rem;color:#55565A;">Vacancia estimada</div><div style="font-size:0.82rem;font-weight:800;color:#22A84A;">4,5%</div></div>
+                <div class="inst-card" style="padding:0.45rem 0.7rem;"><div style="font-size:0.6rem;color:#55565A;">Cap Rate implícito</div><div style="font-size:0.82rem;font-weight:800;color:#0047BA;">4,8%–5,5%</div></div>
             </div>
         </div>
     </div>
+</div>
+<div class="franja-bottom"><span style="background:#FDD902;"></span><span style="background:#55565A;"></span><span style="background:#0047BA;"></span><span style="background:#04C9FB;"></span><span style="background:#2F7CE1;"></span></div>
+</div>
 
-    <!-- ===================== SLIDE 4: MAPA INTERACTIVO ===================== -->
-    <div class="slide" data-slide="4">
-        <div class="top-stripe"></div>
-        <div class="bottom-blocks"><div class="bb-yellow"></div><div class="bb-gray"></div><div class="bb-dark"></div><div class="bb-cyan"></div><div class="bb-blue"></div></div>
-        <div class="content" style="height:calc(100vh - 60px);display:flex;flex-direction:column;">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-shrink:0;">
-                <div>
-                    <p class="section-label reveal">2 · Ubicación Estratégica</p>
-                    <h2 class="font-display reveal" style="font-size:clamp(1.3rem,2.8vw,2rem);font-weight:700;color:#0047BA;margin:0;">Ñuñoa — Comuna Seleccionada</h2>
+<!-- SLIDE 5: NOI -->
+<div class="slide slide-5" data-slide="5">
+<div class="borde-top"></div>
+<div class="gradient-mesh">
+    <div class="blob" style="width:500px;height:500px;top:-80px;right:-60px;background:#0047BA;opacity:0.05;"></div>
+    <div class="blob" style="width:250px;height:250px;bottom:-40px;left:-30px;background:#04C9FB;opacity:0.05;"></div>
+</div>
+<div class="content">
+    <div class="reveal" style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.2rem;">
+        <div style="width:4px;height:26px;background:linear-gradient(180deg,#2F7CE1,#04C9FB);border-radius:2px;"></div>
+        <span style="font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:0.16em;color:#55565A;">Parte 3 — Net Operating Income</span>
+    </div>
+    <h2 class="reveal" style="font-family:Cormorant Garamond,serif;font-size:clamp(1.7rem,3.2vw,2.5rem);font-weight:700;color:#0047BA;margin:0 0 0.2rem;">Cálculo del NOI — Edificio en Ñuñoa</h2>
+    <p class="reveal" style="font-size:0.75rem;color:#55565A;margin-bottom:1rem;">Superficie arrendable: <strong>21.000 m²</strong> · Todos los supuestos declarados explícitamente</p>
+    <div class="reveal" style="display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;">
+        <div>
+            <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#2F7CE1;margin-bottom:0.7rem;">📋 Supuestos Declarados</div>
+            <div style="display:flex;flex-direction:column;gap:0.45rem;">
+                <div class="inst-card" style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 1rem;">
+                    <span style="font-size:0.75rem;color:#55565A;">Superficie arrendable</span><span style="font-size:0.82rem;font-weight:800;color:#0047BA;">21.000 m²</span>
                 </div>
-                <!-- Legend -->
-                <div class="reveal" style="background:#FFFFFF;border:1.5px solid rgba(47,124,225,0.2);border-radius:8px;padding:10px 14px;font-size:0.72rem;color:#55565A;">
-                    <div style="font-weight:700;color:#0047BA;margin-bottom:6px;">LEYENDA</div>
-                    <div style="display:flex;flex-direction:column;gap:4px;">
-                        <div style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;border-radius:50%;background:#0047BA;display:inline-block;"></span>Ñuñoa (seleccionada)</div>
-                        <div style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;border-radius:50%;background:#2F7CE1;display:inline-block;"></span>Estación Central</div>
-                        <div style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;border-radius:50%;background:#55565A;display:inline-block;"></span>Santiago Centro</div>
-                        <div style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;background:rgba(0,71,186,0.15);border:2px solid #0047BA;display:inline-block;"></span>Zona Oriente (prime)</div>
-                    </div>
+                <div class="inst-card" style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 1rem;">
+                    <span style="font-size:0.75rem;color:#55565A;">Precio arriendo</span><span style="font-size:0.82rem;font-weight:800;color:#0047BA;">0,310 UF/m²/mes</span>
+                </div>
+                <div class="inst-card" style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 1rem;">
+                    <span style="font-size:0.75rem;color:#55565A;">Tasa de vacancia</span><span style="font-size:0.82rem;font-weight:800;color:#0047BA;">5,0%</span>
+                </div>
+                <div class="inst-card" style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 1rem;">
+                    <span style="font-size:0.75rem;color:#55565A;">Margen NOI / IEB</span><span style="font-size:0.82rem;font-weight:800;color:#0047BA;">90%</span>
+                </div>
+                <div class="inst-card" style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 1rem;">
+                    <span style="font-size:0.75rem;color:#55565A;">Valor UF referencia</span><span style="font-size:0.82rem;font-weight:800;color:#0047BA;">37.345 CLP</span>
                 </div>
             </div>
-            <!-- Map fills remaining space -->
-            <div class="reveal" style="flex:1;border:2px solid rgba(47,124,225,0.2);border-radius:10px;overflow:hidden;min-height:0;">
-                <div id="map-container"></div>
+            <div style="margin-top:0.6rem;padding:0.55rem 0.85rem;background:rgba(47,124,225,0.06);border-radius:8px;font-size:0.63rem;color:#55565A;line-height:1.6;">
+                <strong>Fuentes:</strong> Canon BDO Chile 1T2026 · Vacancia: ocupación promedio sector (95,6%) · Margen NOI: estándar capitalización directa
+            </div>
+        </div>
+        <div>
+            <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#2F7CE1;margin-bottom:0.7rem;">💰 Cascada de Ingresos — Anual (UF)</div>
+            <div style="display:flex;flex-direction:column;">
+                <div class="noi-row" style="background:#F0F4FF;">
+                    <span class="noi-label">Ingreso Potencial Bruto (IPB)</span><span class="noi-value">78.120 UF/año</span>
+                </div>
+                <div style="padding:0.15rem 1rem;font-size:0.62rem;color:#55565A;">21.000 × 0,310 × 12 meses</div>
+                <div class="noi-row" style="background:#fff;border:1px solid rgba(47,124,225,0.12);">
+                    <span class="noi-label">Pérdidas por Vacancia (5%)</span><span class="noi-value" style="color:#D97706;">– 3.906 UF/año</span>
+                </div>
+                <div style="height:1px;background:rgba(47,124,225,0.15);margin:0.25rem 0.5rem;"></div>
+                <div class="noi-row" style="background:#EFF6FF;">
+                    <span class="noi-label">Ingreso Efectivo Bruto (IEB)</span><span class="noi-value">74.214 UF/año</span>
+                </div>
+                <div style="padding:0.15rem 1rem;font-size:0.62rem;color:#55565A;">IPB × (1 – 5%)</div>
+                <div class="noi-row" style="background:#fff;border:1px solid rgba(47,124,225,0.12);">
+                    <span class="noi-label">Gastos Operacionales (10% IEB)</span><span class="noi-value" style="color:#D97706;">– 7.421,4 UF/año</span>
+                </div>
+                <div style="height:1px;background:rgba(47,124,225,0.2);margin:0.25rem 0.5rem;"></div>
+                <div class="noi-row highlight">
+                    <span class="noi-label" style="font-size:0.95rem;">🏆 NOI (Net Operating Income)</span><span class="noi-value" style="font-size:1.05rem;">66.792,6 UF/año</span>
+                </div>
+                <div style="padding:0.15rem 1rem;font-size:0.62rem;color:#55565A;">IEB × 90% = 74.214 × 0,90</div>
             </div>
         </div>
     </div>
+</div>
+<div class="franja-bottom"><span style="background:#FDD902;"></span><span style="background:#55565A;"></span><span style="background:#0047BA;"></span><span style="background:#04C9FB;"></span><span style="background:#2F7CE1;"></span></div>
+</div>
 
-    <!-- ===================== SLIDE 5: CÁLCULO NOI ===================== -->
-    <div class="slide slide-tint" data-slide="5">
-        <div class="top-stripe"></div>
-        <div class="bottom-blocks"><div class="bb-yellow"></div><div class="bb-gray"></div><div class="bb-dark"></div><div class="bb-cyan"></div><div class="bb-blue"></div></div>
-        <div class="content">
-            <p class="section-label reveal">3 · Cálculo del NOI</p>
-            <h2 class="font-display reveal" style="font-size:clamp(1.5rem,3.2vw,2.3rem);font-weight:700;color:#0047BA;margin-bottom:14px;">Net Operating Income — Edificio en Ñuñoa</h2>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" class="reveal">
-                <!-- Supuestos -->
-                <div>
-                    <p style="font-size:0.72rem;font-weight:700;color:#2F7CE1;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">Supuestos Declarados</p>
-                    <div style="display:flex;flex-direction:column;gap:7px;">
-                        <div class="card-inst" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
-                            <span style="font-size:0.8rem;color:#55565A;">📐 Superficie arrendable</span>
-                            <span style="font-weight:700;color:#0047BA;font-size:0.9rem;">21.000 m²</span>
-                        </div>
-                        <div class="card-inst" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
-                            <span style="font-size:0.8rem;color:#55565A;">💰 Canon UF/m²/mes (Ñuñoa)</span>
-                            <span style="font-weight:700;color:#0047BA;font-size:0.9rem;">0,310 UF</span>
-                        </div>
-                        <div class="card-inst" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
-                            <span style="font-size:0.8rem;color:#55565A;">🏢 Tasa de vacancia</span>
-                            <span style="font-weight:700;color:#0047BA;font-size:0.9rem;">5,0%</span>
-                        </div>
-                        <div class="card-inst" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
-                            <span style="font-size:0.8rem;color:#55565A;">📊 Margen NOI / IEB</span>
-                            <span style="font-weight:700;color:#0047BA;font-size:0.9rem;">90%</span>
-                        </div>
-                        <div style="background:rgba(4,201,251,0.06);border:1px solid rgba(4,201,251,0.2);border-radius:8px;padding:9px 12px;font-size:0.72rem;color:#55565A;line-height:1.5;">
-                            📌 Canon Ñuñoa = sector oriente·canon ponderado (High-Rise Mid-Rise).<br>Vacancia del 5% consistente con régimen estabilizado del mercado (95,6% ocupación BDO 1T2026).
-                        </div>
-                    </div>
+<!-- SLIDE 6: VALORACIÓN CAP RATE -->
+<div class="slide slide-6" data-slide="6">
+<div class="borde-top"></div>
+<div class="gradient-mesh">
+    <div class="blob" style="width:500px;height:500px;bottom:-100px;right:-80px;background:#2F7CE1;opacity:0.06;"></div>
+    <div class="blob" style="width:280px;height:280px;top:-40px;left:-40px;background:#FDD902;opacity:0.05;"></div>
+</div>
+<div class="content">
+    <div class="reveal" style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.2rem;">
+        <div style="width:4px;height:26px;background:linear-gradient(180deg,#2F7CE1,#04C9FB);border-radius:2px;"></div>
+        <span style="font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:0.16em;color:#55565A;">Parte 4 — Valoración del Activo</span>
+    </div>
+    <h2 class="reveal" style="font-family:Cormorant Garamond,serif;font-size:clamp(1.7rem,3.2vw,2.5rem);font-weight:700;color:#0047BA;margin:0 0 0.2rem;">Capitalización Directa — Valor de Compra</h2>
+    <p class="reveal" style="font-size:0.75rem;color:#55565A;margin-bottom:0.9rem;">Método: Valor = NOI ÷ Cap Rate · Cap Rate justificado con reportes de mercado comparables</p>
+    <div class="reveal" style="display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;">
+        <div>
+            <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#2F7CE1;margin-bottom:0.7rem;">📐 Justificación Cap Rate = 5,0%</div>
+            <div style="display:flex;flex-direction:column;gap:0.45rem;">
+                <div class="inst-card" style="padding:0.7rem 0.9rem;">
+                    <div style="font-size:0.62rem;font-weight:700;text-transform:uppercase;color:#04C9FB;margin-bottom:0.2rem;">Colliers Chile (2025–2026)</div>
+                    <div style="font-size:0.76rem;color:#2D3A5A;">Cap Rate benchmark residencial Santiago: <strong>5,50%</strong></div>
                 </div>
-                <!-- Cálculo -->
-                <div>
-                    <p style="font-size:0.72rem;font-weight:700;color:#2F7CE1;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">Cascada de Cálculo (UF/año)</p>
-                    <div class="calc-box">
-                        <div class="calc-row">
-                            <span style="font-size:0.8rem;color:#55565A;">IPB = 21.000 × 0,310 × 12</span>
-                            <span style="font-weight:700;color:#0047BA;">78.120 UF</span>
-                        </div>
-                        <div class="calc-row">
-                            <span style="font-size:0.8rem;color:#55565A;">Pérdida vacancia (5%)</span>
-                            <span style="font-weight:700;color:#E53E3E;">– 3.906 UF</span>
-                        </div>
-                        <div class="calc-row" style="background:rgba(47,124,225,0.04);padding:6px 4px;border-radius:4px;">
-                            <span style="font-size:0.8rem;font-weight:700;color:#0047BA;">IEB (Ingreso Efectivo Bruto)</span>
-                            <span style="font-weight:700;color:#0047BA;">74.214 UF</span>
-                        </div>
-                        <div class="calc-row">
-                            <span style="font-size:0.8rem;color:#55565A;">Gastos operacionales (10%)</span>
-                            <span style="font-weight:700;color:#E53E3E;">– 7.421,4 UF</span>
-                        </div>
-                        <div class="calc-total">
-                            <div>
-                                <div style="font-size:0.72rem;opacity:0.85;margin-bottom:2px;">NOI ANUAL (90% × IEB)</div>
-                                <div style="font-size:1.6rem;font-family:'Cormorant Garamond',serif;font-weight:700;">66.792,6 UF</div>
-                            </div>
-                            <div style="text-align:right;">
-                                <div style="font-size:0.72rem;opacity:0.85;">NOI/m²/año</div>
-                                <div style="font-size:1.2rem;font-weight:700;">3,18 UF</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div style="margin-top:10px;background:rgba(253,217,2,0.1);border:1px solid rgba(253,217,2,0.3);border-radius:8px;padding:10px 14px;font-size:0.75rem;color:#55565A;line-height:1.5;">
-                        🔑 <strong>Fórmula:</strong> NOI = IEB × Margen NOI = 74.214 × 0,90 = <strong>66.792,6 UF/año</strong><br>Fuente metodológica: BDO / Clases UCatolica CCO 3839
-                    </div>
+                <div class="inst-card" style="padding:0.7rem 0.9rem;border-left:3px solid #0047BA;">
+                    <div style="font-size:0.62rem;font-weight:700;text-transform:uppercase;color:#0047BA;margin-bottom:0.2rem;">BDO Chile — WACC Residencial (1T2026)</div>
+                    <div style="font-size:0.76rem;color:#2D3A5A;">Tasa de descuento referencial: <strong>4,95%</strong></div>
+                </div>
+                <div class="inst-card" style="padding:0.7rem 0.9rem;">
+                    <div style="font-size:0.62rem;font-weight:700;text-transform:uppercase;color:#04C9FB;margin-bottom:0.2rem;">Cap Rate implícito Ñuñoa/Providencia</div>
+                    <div style="font-size:0.76rem;color:#2D3A5A;">Rango transacciones observadas: <strong>4,8% – 5,5%</strong></div>
+                </div>
+                <div style="padding:0.6rem 0.85rem;background:rgba(47,124,225,0.07);border-radius:8px;border-left:3px solid #2F7CE1;">
+                    <div style="font-size:0.7rem;font-weight:700;color:#0047BA;">Cap Rate aplicado: <strong>5,0%</strong></div>
+                    <div style="font-size:0.64rem;color:#55565A;margin-top:0.15rem;">Conservador vs. benchmark · refleja calidad del activo · riesgo bajo por perfil arrendatario ABC1–C2</div>
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- ===================== SLIDE 6: VALORACIÓN ===================== -->
-    <div class="slide" data-slide="6">
-        <div class="top-stripe"></div>
-        <div class="bottom-blocks"><div class="bb-yellow"></div><div class="bb-gray"></div><div class="bb-dark"></div><div class="bb-cyan"></div><div class="bb-blue"></div></div>
-        <div class="content">
-            <p class="section-label reveal">4 · Valoración del Activo</p>
-            <h2 class="font-display reveal" style="font-size:clamp(1.5rem,3.2vw,2.3rem);font-weight:700;color:#0047BA;margin-bottom:14px;">Método de Capitalización Directa</h2>
-            <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:16px;" class="reveal">
-                <!-- Cap Rate Justification -->
-                <div>
-                    <p style="font-size:0.72rem;font-weight:700;color:#2F7CE1;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">Justificación del Cap Rate (5,0%)</p>
-                    <div style="display:flex;flex-direction:column;gap:7px;">
-                        <div class="card-inst card-accent" style="padding:9px 13px;display:flex;justify-content:space-between;align-items:center;">
-                            <div>
-                                <div style="font-size:0.78rem;font-weight:700;color:#0047BA;">WACC Residencial (BDO 1T2026)</div>
-                                <div style="font-size:0.7rem;color:#55565A;">Sub-industria residencial · menor WACC del sector</div>
-                            </div>
-                            <span class="uf-badge">4,95%</span>
-                        </div>
-                        <div class="card-inst card-accent-cyan" style="padding:9px 13px;display:flex;justify-content:space-between;align-items:center;">
-                            <div>
-                                <div style="font-size:0.78rem;font-weight:700;color:#0047BA;">Multifamily Rate (Colliers 1T2026)</div>
-                                <div style="font-size:0.7rem;color:#55565A;">Benchmark mercado Multifamily nacional</div>
-                            </div>
-                            <span class="uf-badge">5,50%</span>
-                        </div>
-                        <div class="card-inst card-accent-dark" style="padding:9px 13px;display:flex;justify-content:space-between;align-items:center;">
-                            <div>
-                                <div style="font-size:0.78rem;font-weight:700;color:#0047BA;">Cap Rate Neto Sectorial (BDO)</div>
-                                <div style="font-size:0.7rem;color:#55565A;">Cap rate neto promedio ponderado mercado</div>
-                            </div>
-                            <span class="uf-badge">3,05%</span>
-                        </div>
-                        <div class="card-inst card-accent-yellow" style="padding:9px 13px;display:flex;justify-content:space-between;align-items:center;">
-                            <div>
-                                <div style="font-size:0.78rem;font-weight:700;color:#8a6d00;">Cap Rate Aplicado (Premium Ñuñoa)</div>
-                                <div style="font-size:0.7rem;color:#55565A;">Entre WACC residencial y Colliers · Ñuñoa prime</div>
-                            </div>
-                            <span style="background:#0047BA;color:white;padding:2px 10px;border-radius:4px;font-size:0.78rem;font-weight:700;">5,0%</span>
-                        </div>
-                    </div>
-                    <div style="margin-top:8px;padding:9px 12px;background:rgba(47,124,225,0.05);border-radius:8px;border:1px solid rgba(47,124,225,0.12);font-size:0.72rem;color:#55565A;line-height:1.5;">
-                        💡 Cap rate del 5,0% es conservador-premium: superior al WACC residencial puro (4,95%) incorporando prima de liquidez, pero inferior al benchmark generalista de Colliers (5,5%) dado el perfil Clase A de Ñuñoa.
-                    </div>
-                </div>
-                <!-- Valor -->
-                <div>
-                    <p style="font-size:0.72rem;font-weight:700;color:#2F7CE1;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">Valor de Compra del Activo</p>
-                    <div class="val-hero">
-                        <div style="font-size:0.78rem;opacity:0.85;margin-bottom:4px;letter-spacing:0.06em;">FÓRMULA: Valor = NOI / Cap Rate</div>
-                        <div style="font-size:0.88rem;opacity:0.9;margin-bottom:12px;">66.792,6 UF ÷ 0,05</div>
-                        <div style="font-size:clamp(2rem,5vw,3.2rem);font-family:'Cormorant Garamond',serif;font-weight:700;line-height:1;margin-bottom:6px;">1.335.852 UF</div>
-                        <div style="font-size:0.8rem;opacity:0.85;margin-bottom:16px;">Valor de compra del inmueble</div>
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                            <div style="background:rgba(255,255,255,0.12);border-radius:8px;padding:10px;">
-                                <div style="font-size:0.7rem;opacity:0.8;margin-bottom:3px;">Valor implícito / m²</div>
-                                <div style="font-size:1.4rem;font-weight:700;font-family:'Cormorant Garamond',serif;">63,6 UF</div>
-                            </div>
-                            <div style="background:rgba(255,255,255,0.12);border-radius:8px;padding:10px;">
-                                <div style="font-size:0.7rem;opacity:0.8;margin-bottom:3px;">NOI / Valor</div>
-                                <div style="font-size:1.4rem;font-weight:700;font-family:'Cormorant Garamond',serif;">5,00%</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div style="margin-top:8px;padding:9px 12px;background:rgba(4,201,251,0.06);border-radius:8px;border:1px solid rgba(4,201,251,0.2);font-size:0.72rem;color:#55565A;line-height:1.5;">
-                        📋 Valor en UF indexado a inflación. Equivalencia aproximada a UF 39.694 (Banco Central, feb 2026) = ~$53.000 M CLP.
-                    </div>
-                </div>
+        <div>
+            <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#2F7CE1;margin-bottom:0.7rem;">🏢 Resultado de Valoración</div>
+            <div style="background:linear-gradient(135deg,#0047BA,#2F7CE1);border-radius:14px;padding:1.8rem;text-align:center;margin-bottom:0.9rem;">
+                <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.75);margin-bottom:0.35rem;">Valor = NOI ÷ Cap Rate</div>
+                <div style="font-size:0.82rem;color:rgba(255,255,255,0.85);margin-bottom:0.4rem;">66.792,6 UF ÷ 5,0%</div>
+                <div style="font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:800;color:#FDD902;line-height:1.1;" data-count="1335852" data-suffix=" UF">0 UF</div>
+                <div style="font-size:0.68rem;color:rgba(255,255,255,0.7);margin-top:0.35rem;">≈ CLP 49.916 millones</div>
             </div>
+            <div style="font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#55565A;margin-bottom:0.45rem;">Sensibilidad Cap Rate</div>
+            <table style="width:100%;border-collapse:collapse;font-size:0.7rem;">
+                <thead><tr>
+                    <th style="background:#E6E6E6;color:#2D3A5A;padding:0.28rem 0.5rem;text-align:center;">Cap Rate</th>
+                    <th style="background:#E6E6E6;color:#2D3A5A;padding:0.28rem 0.5rem;text-align:center;">Valor Activo (UF)</th>
+                    <th style="background:#E6E6E6;color:#2D3A5A;padding:0.28rem 0.5rem;text-align:center;">UF/m²</th>
+                </tr></thead>
+                <tbody>
+                    <tr><td style="text-align:center;padding:0.22rem 0.5rem;border-bottom:1px solid #E6E6E6;">4,5%</td><td style="text-align:center;padding:0.22rem 0.5rem;border-bottom:1px solid #E6E6E6;">1.484.280</td><td style="text-align:center;padding:0.22rem 0.5rem;border-bottom:1px solid #E6E6E6;">70,7</td></tr>
+                    <tr style="background:#EFF6FF;font-weight:700;"><td style="text-align:center;padding:0.22rem 0.5rem;border-bottom:1px solid #E6E6E6;color:#0047BA;">5,0% ✓</td><td style="text-align:center;padding:0.22rem 0.5rem;border-bottom:1px solid #E6E6E6;color:#0047BA;">1.335.852</td><td style="text-align:center;padding:0.22rem 0.5rem;border-bottom:1px solid #E6E6E6;color:#0047BA;">63,6</td></tr>
+                    <tr><td style="text-align:center;padding:0.22rem 0.5rem;border-bottom:1px solid #E6E6E6;">5,5%</td><td style="text-align:center;padding:0.22rem 0.5rem;border-bottom:1px solid #E6E6E6;">1.214.411</td><td style="text-align:center;padding:0.22rem 0.5rem;border-bottom:1px solid #E6E6E6;">57,8</td></tr>
+                    <tr><td style="text-align:center;padding:0.22rem 0.5rem;">6,0%</td><td style="text-align:center;padding:0.22rem 0.5rem;">1.113.210</td><td style="text-align:center;padding:0.22rem 0.5rem;">53,0</td></tr>
+                </tbody>
+            </table>
         </div>
     </div>
+</div>
+<div class="franja-bottom"><span style="background:#FDD902;"></span><span style="background:#55565A;"></span><span style="background:#0047BA;"></span><span style="background:#04C9FB;"></span><span style="background:#2F7CE1;"></span></div>
+</div>
 
-    <!-- ===================== SLIDE 7: PROYECCIÓN Y CONCLUSIÓN ===================== -->
-    <div class="slide slide-tint" data-slide="7">
-        <div class="top-stripe"></div>
-        <div class="bottom-blocks"><div class="bb-yellow"></div><div class="bb-gray"></div><div class="bb-dark"></div><div class="bb-cyan"></div><div class="bb-blue"></div></div>
-        <div class="content">
-            <p class="section-label reveal">5 · Proyección y Comparación de Mercado</p>
-            <h2 class="font-display reveal" style="font-size:clamp(1.4rem,3vw,2.1rem);font-weight:700;color:#0047BA;margin-bottom:14px;">¿El Activo está Sub o Sobrevalorado?</h2>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;" class="reveal">
-                <!-- Comparison table -->
+<!-- SLIDE 7: PROYECCIÓN Y VEREDICTO -->
+<div class="slide slide-7" data-slide="7">
+<div class="borde-top"></div>
+<div class="gradient-mesh">
+    <div class="blob" style="width:450px;height:450px;top:-70px;left:-50px;background:#04C9FB;opacity:0.06;"></div>
+    <div class="blob" style="width:300px;height:58vh;bottom:-50px;right:-40px;background:#FDD902;opacity:0.05;"></div>
+</div>
+<div class="content">
+    <div class="reveal" style="display:flex;align-items:center;gap:0.8rem;margin-bottom:0.2rem;">
+        <div style="width:4px;height:26px;background:linear-gradient(180deg,#2F7CE1,#04C9FB);border-radius:2px;"></div>
+        <span style="font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:0.16em;color:#55565A;">Parte 5 — Proyección y Veredicto</span>
+    </div>
+    <h2 class="reveal" style="font-family:Cormorant Garamond,serif;font-size:clamp(1.7rem,3.2vw,2.5rem);font-weight:700;color:#0047BA;margin:0 0 0.2rem;">Valor Implícito vs. Mercado — ¿Sub o Sobrevalorado?</h2>
+    <p class="reveal" style="font-size:0.75rem;color:#55565A;margin-bottom:0.9rem;">Comparación: UF/m² del activo (capitalización) vs. precio de mercado departamentos nuevos Ñuñoa</p>
+    <div class="reveal" style="display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;">
+        <div>
+            <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#2F7CE1;margin-bottom:0.8rem;">📊 Comparación UF/m²</div>
+            <div style="display:flex;flex-direction:column;gap:0.9rem;margin-bottom:1rem;">
                 <div>
-                    <p style="font-size:0.72rem;font-weight:700;color:#2F7CE1;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">Valor Implícito vs. Mercado (UF/m²)</p>
-                    <div class="card-inst" style="overflow:hidden;">
-                        <div style="background:#0047BA;color:white;padding:10px 14px;font-size:0.78rem;font-weight:700;">Comparación de Valores — Ñuñoa</div>
-                        <div style="padding:14px;">
-                            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #E6E6E6;">
-                                <div>
-                                    <div style="font-size:0.82rem;font-weight:700;color:#0047BA;">Valor implícito (por cap rate)</div>
-                                    <div style="font-size:0.7rem;color:#55565A;">NOI / Cap Rate ÷ 21.000 m²</div>
-                                </div>
-                                <div style="font-size:1.8rem;font-family:'Cormorant Garamond',serif;font-weight:700;color:#2F7CE1;">63,6 UF/m²</div>
-                            </div>
-                            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #E6E6E6;">
-                                <div>
-                                    <div style="font-size:0.82rem;font-weight:700;color:#55565A;">Precio mercado dptos. nuevos Ñuñoa</div>
-                                    <div style="font-size:0.7rem;color:#55565A;">Promedio 2026 (GfK / portales)</div>
-                                </div>
-                                <div style="font-size:1.8rem;font-family:'Cormorant Garamond',serif;font-weight:700;color:#55565A;">~78 UF/m²</div>
-                            </div>
-                            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;">
-                                <div>
-                                    <div style="font-size:0.82rem;font-weight:700;color:#22c55e;">Brecha de valoración</div>
-                                    <div style="font-size:0.7rem;color:#55565A;">Activo bajo costo de reposición</div>
-                                </div>
-                                <div style="background:rgba(34,197,94,0.1);border:1.5px solid #22c55e;border-radius:8px;padding:6px 14px;font-size:1.4rem;font-family:'Cormorant Garamond',serif;font-weight:700;color:#22c55e;">–18,4%</div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Sensitivity table -->
-                    <p style="font-size:0.72rem;font-weight:700;color:#2F7CE1;text-transform:uppercase;letter-spacing:0.1em;margin-top:12px;margin-bottom:6px;">Sensibilidad del Valor al Cap Rate</p>
-                    <table class="tbl" style="font-size:0.75rem;">
-                        <thead><tr><th>Cap Rate</th><th>Valor Activo (UF)</th><th>UF/m²</th><th>vs. Mercado</th></tr></thead>
-                        <tbody>
-                            <tr><td>4,5%</td><td>1.484.280</td><td>70,7</td><td style="color:#22c55e;">–9,4% sub</td></tr>
-                            <tr class="highlight-row"><td><strong>5,0% (base)</strong></td><td><strong>1.335.852</strong></td><td><strong>63,6</strong></td><td style="color:#22c55e;"><strong>–18,4% sub</strong></td></tr>
-                            <tr><td>5,5%</td><td>1.214.411</td><td>57,8</td><td style="color:#22c55e;">–25,9% sub</td></tr>
-                            <tr><td>6,0%</td><td>1.113.210</td><td>53,0</td><td style="color:#22c55e;">–32,1% sub</td></tr>
-                        </tbody>
-                    </table>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem;"><span style="font-size:0.76rem;font-weight:700;color:#2D3A5A;">Valor implícito activo (Cap Rate 5,0%)</span><span style="font-size:0.82rem;font-weight:800;color:#2F7CE1;">63,6 UF/m²</span></div>
+                    <div class="bar-track" style="height:13px;"><div class="bar-fill" data-width="82" style="height:100%;background:linear-gradient(90deg,#2F7CE1,#04C9FB);"></div></div>
                 </div>
-                <!-- Conclusion -->
-                <div style="display:flex;flex-direction:column;gap:10px;">
-                    <div style="background:linear-gradient(135deg,#F0FFF4,#DCFFE8);border:2px solid #22c55e;border-radius:12px;padding:16px 18px;">
-                        <div style="font-size:0.85rem;font-weight:700;color:#166534;margin-bottom:6px;">✅ ACTIVO SUBVALORADO</div>
-                        <p style="font-size:0.82rem;color:#166534;margin:0;line-height:1.6;">El valor por capitalización (63,6 UF/m²) se ubica un <strong>18,4% por debajo</strong> del precio de mercado de departamentos nuevos equivalentes en Ñuñoa (~78 UF/m²), ofreciendo margen de seguridad patrimonial significativo para el fondo.</p>
-                    </div>
-                    <div class="card-inst card-accent" style="padding:12px 14px;">
-                        <div style="font-size:0.78rem;font-weight:700;color:#0047BA;margin-bottom:6px;">📈 Potencial de Compresión Cap Rate</div>
-                        <p style="font-size:0.78rem;color:#55565A;margin:0;line-height:1.5;">Colliers proyecta retorno del proceso de compresión de tasas post-conflicto Medio Oriente. Si cap rate cae a 4,5%, el valor sube a <strong>1.484.280 UF</strong> (+11,1%), generando plusvalía inmediata sin cambiar operación.</p>
-                    </div>
-                    <div class="card-inst card-accent-cyan" style="padding:12px 14px;">
-                        <div style="font-size:0.78rem;font-weight:700;color:#0047BA;margin-bottom:6px;">🏗️ Bajo Costo de Reposición</div>
-                        <p style="font-size:0.78rem;color:#55565A;margin:0;line-height:1.5;">Adquirir a 63,6 UF/m² vs construir a ~78 UF/m² implica que el fondo entra por debajo del costo de construcción equivalente, protegiendo capital en escenarios adversos.</p>
-                    </div>
-                    <div class="card-inst card-accent-yellow" style="padding:12px 14px;">
-                        <div style="font-size:0.78rem;font-weight:700;color:#8a6d00;margin-bottom:6px;">⚡ Recomendación</div>
-                        <p style="font-size:0.78rem;color:#55565A;margin:0;line-height:1.5;"><strong>ADQUIRIR</strong>: La comuna de Ñuñoa satisface el requisito de 21.000 m², ofrece el mejor NOI del comparativo, está subvalorada vs mercado y cuenta con fundamentos de demanda robustos para 2H2026.</p>
-                    </div>
+                <div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem;"><span style="font-size:0.76rem;font-weight:700;color:#2D3A5A;">Precio mercado dptos. nuevos Ñuñoa</span><span style="font-size:0.82rem;font-weight:800;color:#0047BA;">~78 UF/m²</span></div>
+                    <div class="bar-track" style="height:13px;"><div class="bar-fill" data-width="100" style="height:100%;background:linear-gradient(90deg,#0047BA,#2F7CE1);"></div></div>
+                </div>
+            </div>
+            <div style="padding:1rem;background:rgba(34,168,74,0.08);border-radius:9px;border-left:4px solid #22A84A;text-align:center;margin-bottom:0.9rem;">
+                <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#22A84A;margin-bottom:0.25rem;">Brecha de Valoración</div>
+                <div style="font-size:2.2rem;font-weight:800;color:#22A84A;">–18,4%</div>
+                <div style="font-size:0.7rem;color:#55565A;">Activo adquirido bajo precio de mercado</div>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:0.7rem;">
+                <thead><tr><th style="background:#2F7CE1;color:#fff;padding:0.28rem 0.55rem;text-align:left;border-radius:5px 0 0 0;">Indicador</th><th style="background:#2F7CE1;color:#fff;padding:0.28rem 0.55rem;text-align:right;border-radius:0 5px 0 0;">Valor</th></tr></thead>
+                <tbody>
+                    <tr><td style="padding:0.25rem 0.55rem;border-bottom:1px solid #E6E6E6;">NOI anual</td><td style="text-align:right;padding:0.25rem 0.55rem;border-bottom:1px solid #E6E6E6;font-weight:700;color:#0047BA;">66.792,6 UF</td></tr>
+                    <tr><td style="padding:0.25rem 0.55rem;border-bottom:1px solid #E6E6E6;">Valor activo (Cap Rate 5%)</td><td style="text-align:right;padding:0.25rem 0.55rem;border-bottom:1px solid #E6E6E6;font-weight:700;color:#0047BA;">1.335.852 UF</td></tr>
+                    <tr><td style="padding:0.25rem 0.55rem;border-bottom:1px solid #E6E6E6;">Valor implícito UF/m²</td><td style="text-align:right;padding:0.25rem 0.55rem;border-bottom:1px solid #E6E6E6;font-weight:700;color:#2F7CE1;">63,6 UF/m²</td></tr>
+                    <tr><td style="padding:0.25rem 0.55rem;border-bottom:1px solid #E6E6E6;">Precio mercado Ñuñoa</td><td style="text-align:right;padding:0.25rem 0.55rem;border-bottom:1px solid #E6E6E6;font-weight:700;color:#0047BA;">~78 UF/m²</td></tr>
+                    <tr style="background:#EFF6FF;"><td style="padding:0.25rem 0.55rem;font-weight:700;">Brecha / Descuento</td><td style="text-align:right;padding:0.25rem 0.55rem;font-weight:800;color:#22A84A;">–18,4%</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div>
+            <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:#2F7CE1;margin-bottom:0.8rem;">✅ Veredicto de Inversión</div>
+            <div style="background:linear-gradient(135deg,#22A84A,#16803A);border-radius:12px;padding:1.3rem;margin-bottom:0.9rem;color:#fff;text-align:center;">
+                <div style="font-size:2rem;margin-bottom:0.3rem;">📉</div>
+                <div style="font-size:1.1rem;font-weight:800;margin-bottom:0.3rem;">ACTIVO SUBVALORADO</div>
+                <div style="font-size:0.72rem;opacity:0.9;line-height:1.5;">El valor de adquisición está 18,4% por debajo del precio de reposición de departamentos nuevos equivalentes en Ñuñoa</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.45rem;">
+                <div class="inst-card" style="border-left:3px solid #22A84A;padding:0.65rem 0.9rem;">
+                    <div style="font-size:0.68rem;font-weight:700;color:#22A84A;margin-bottom:0.15rem;">🛡 Margen de Seguridad Patrimonial</div>
+                    <div style="font-size:0.68rem;color:#2D3A5A;line-height:1.5;">Adquirir bajo costo de reposición protege contra pérdidas de capital en escenarios adversos</div>
+                </div>
+                <div class="inst-card" style="border-left:3px solid #2F7CE1;padding:0.65rem 0.9rem;">
+                    <div style="font-size:0.68rem;font-weight:700;color:#2F7CE1;margin-bottom:0.15rem;">📈 Potencial de Plusvalía</div>
+                    <div style="font-size:0.68rem;color:#2D3A5A;line-height:1.5;">Compresión Cap Rate a 4,5% elevaría el valor a 1.484.280 UF (+11,1%)</div>
+                </div>
+                <div class="inst-card" style="border-left:3px solid #FDD902;padding:0.65rem 0.9rem;">
+                    <div style="font-size:0.68rem;font-weight:700;color:#7A6000;margin-bottom:0.15rem;">💰 Yield Neto Atractivo</div>
+                    <div style="font-size:0.68rem;color:#2D3A5A;line-height:1.5;">NOI/Valor = 5,0% > WACC BDO (4,95%) → spread positivo de 5 pbs</div>
                 </div>
             </div>
         </div>
     </div>
+</div>
+<div class="franja-bottom"><span style="background:#FDD902;"></span><span style="background:#55565A;"></span><span style="background:#0047BA;"></span><span style="background:#04C9FB;"></span><span style="background:#2F7CE1;"></span></div>
+</div>
 
-    <!-- ===================== SLIDE 8: CIERRE ===================== -->
-    <div class="slide" data-slide="8">
-        <div class="top-stripe"></div>
-        <div class="bottom-blocks"><div class="bb-yellow"></div><div class="bb-gray"></div><div class="bb-dark"></div><div class="bb-cyan"></div><div class="bb-blue"></div></div>
-        <div class="left-accent"></div>
-        <div class="bg-grid"></div>
-        <div style="position:absolute;left:-60px;top:50%;transform:translateY(-50%);width:300px;height:300px;border-radius:50%;background:linear-gradient(135deg,rgba(47,124,225,0.06),rgba(4,201,251,0.04));pointer-events:none;z-index:0;"></div>
-        <div class="content" style="text-align:center;">
-            <div class="logo-circle reveal" style="margin-bottom:20px;">ECI</div>
-            <p class="section-label reveal" style="text-align:center;">Escuela de Construcción Civil · PUC · CCO 3839</p>
-            <h1 class="font-display gradient-heading reveal" style="font-size:clamp(2rem,5vw,3.8rem);font-weight:700;margin-bottom:12px;">Conclusión Ejecutiva</h1>
-            <!-- Summary KPIs -->
-            <div class="reveal" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0;">
-                <div class="card-inst" style="padding:14px 10px;text-align:center;">
-                    <div style="font-size:0.65rem;color:#2F7CE1;text-transform:uppercase;font-weight:700;margin-bottom:4px;">NOI Anual</div>
-                    <div style="font-size:1.4rem;font-family:'Cormorant Garamond',serif;font-weight:700;color:#0047BA;">66.793 UF</div>
-                </div>
-                <div class="card-inst" style="padding:14px 10px;text-align:center;">
-                    <div style="font-size:0.65rem;color:#2F7CE1;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Cap Rate</div>
-                    <div style="font-size:1.4rem;font-family:'Cormorant Garamond',serif;font-weight:700;color:#0047BA;">5,0%</div>
-                </div>
-                <div class="card-inst" style="padding:14px 10px;text-align:center;">
-                    <div style="font-size:0.65rem;color:#2F7CE1;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Valor Activo</div>
-                    <div style="font-size:1.4rem;font-family:'Cormorant Garamond',serif;font-weight:700;color:#0047BA;">1.336 M UF</div>
-                </div>
-                <div class="card-inst" style="padding:14px 10px;text-align:center;">
-                    <div style="font-size:0.65rem;color:#22c55e;text-transform:uppercase;font-weight:700;margin-bottom:4px;">Valoración</div>
-                    <div style="font-size:1.4rem;font-family:'Cormorant Garamond',serif;font-weight:700;color:#22c55e;">–18,4%</div>
-                    <div style="font-size:0.62rem;color:#22c55e;">SUBVALORADO</div>
-                </div>
-            </div>
-            <p class="reveal" style="font-size:0.9rem;color:#55565A;max-width:700px;margin:0 auto 16px;line-height:1.7;">El fondo debería adquirir el activo en Ñuñoa: canon superior (0,310 UF/m²), perfil de arrendatario estable ABC1-C2, valor por capitalización 18,4% por debajo del mercado de reposición, y un proceso de compresión de cap rates en curso según Colliers y BDO para 2026.</p>
-            <div class="reveal" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-                <span style="background:rgba(47,124,225,0.08);border:1px solid rgba(47,124,225,0.2);border-radius:6px;padding:5px 14px;font-size:0.75rem;font-weight:600;color:#2F7CE1;">📊 BDO Multifamily 1T2026</span>
-                <span style="background:rgba(4,201,251,0.08);border:1px solid rgba(4,201,251,0.2);border-radius:6px;padding:5px 14px;font-size:0.75rem;font-weight:600;color:#04C9FB;">📈 Colliers Tasas Descuento 1T2026</span>
-                <span style="background:rgba(0,71,186,0.08);border:1px solid rgba(0,71,186,0.2);border-radius:6px;padding:5px 14px;font-size:0.75rem;font-weight:600;color:#0047BA;">🏛️ BDO Tasas WACC 1T2026</span>
-                <span style="background:rgba(253,217,2,0.12);border:1px solid rgba(253,217,2,0.3);border-radius:6px;padding:5px 14px;font-size:0.75rem;font-weight:600;color:#8a6d00;">📚 UCatólica CCO 3839</span>
-            </div>
+<!-- SLIDE 8: CIERRE -->
+<div class="slide slide-8" data-slide="8" style="background:#FFFFFF;">
+<div class="borde-top"></div>
+<div class="gradient-mesh">
+    <div class="blob" style="width:600px;height:600px;top:-120px;right:-100px;background:#2F7CE1;opacity:0.08;"></div>
+    <div class="blob" style="width:400px;height:400px;bottom:-80px;left:-60px;background:#04C9FB;opacity:0.06;"></div>
+    <div class="blob" style="width:250px;height:250px;top:40%;left:25%;background:#0047BA;opacity:0.05;"></div>
+</div>
+<canvas class="particle-canvas"></canvas>
+<div class="content" style="text-align:center;">
+    <div class="reveal" style="font-size:0.66rem;font-weight:800;text-transform:uppercase;letter-spacing:0.18em;color:#04C9FB;margin-bottom:0.7rem;">Resumen Ejecutivo — Recomendación Final</div>
+    <h1 class="reveal" style="font-family:Cormorant Garamond,serif;font-size:clamp(2rem,4.5vw,3.8rem);font-weight:700;color:#0047BA;line-height:1.15;margin-bottom:1.2rem;">Recomendación:<br><span style="color:#22A84A;">Adquirir el Activo en Ñuñoa</span></h1>
+    <div class="reveal" style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.9rem;max-width:900px;margin:0 auto 1.5rem;">
+        <div class="inst-card" style="text-align:center;border-top:3px solid #2F7CE1;">
+            <div style="font-size:1.5rem;margin-bottom:0.3rem;">🏢</div>
+            <div style="font-size:0.8rem;font-weight:800;color:#0047BA;">21.000 m²</div>
+            <div style="font-size:0.6rem;color:#55565A;">Superficie arrendable</div>
+        </div>
+        <div class="inst-card" style="text-align:center;border-top:3px solid #04C9FB;">
+            <div style="font-size:1.5rem;margin-bottom:0.3rem;">💵</div>
+            <div style="font-size:0.8rem;font-weight:800;color:#0047BA;">66.793 UF/año</div>
+            <div style="font-size:0.6rem;color:#55565A;">NOI estimado</div>
+        </div>
+        <div class="inst-card" style="text-align:center;border-top:3px solid #0047BA;">
+            <div style="font-size:1.5rem;margin-bottom:0.3rem;">🏷</div>
+            <div style="font-size:0.8rem;font-weight:800;color:#0047BA;">1.335.852 UF</div>
+            <div style="font-size:0.6rem;color:#55565A;">Valor de compra</div>
+        </div>
+        <div class="inst-card" style="text-align:center;border-top:3px solid #22A84A;">
+            <div style="font-size:1.5rem;margin-bottom:0.3rem;">📉</div>
+            <div style="font-size:0.8rem;font-weight:800;color:#22A84A;">–18,4%</div>
+            <div style="font-size:0.6rem;color:#55565A;">Descuento vs. mercado</div>
         </div>
     </div>
+    <div class="reveal" style="font-size:0.67rem;color:#55565A;max-width:720px;margin:0 auto;">
+        <strong>Fuentes:</strong> BDO Chile — Multifamily 1T2026 · BDO Reporte Tasas de Descuento 1T2026 · Colliers Reporte Tasas · PUC — Escuela de Construcción Civil
+    </div>
+</div>
+<div class="franja-bottom"><span style="background:#FDD902;"></span><span style="background:#55565A;"></span><span style="background:#0047BA;"></span><span style="background:#04C9FB;"></span><span style="background:#2F7CE1;"></span></div>
+</div>
 
-</div><!-- end deck -->
+</div><!-- end .deck -->
 
-<!-- NAVIGATION -->
 <div class="nav-controls">
     <button class="nav-btn" onclick="changeSlide(-1)">&#8249;</button>
     <div class="slide-dots" id="dots"></div>
@@ -611,160 +516,62 @@
 </div>
 
 <script>
-    /* ══════════════════ DECK NAV ══════════════════ */
-    let current = 1;
-    const total = document.querySelectorAll('.slide').length;
-    const dotsContainer = document.getElementById('dots');
-    const counter = document.getElementById('counter');
-    for (let i = 1; i <= total; i++) {
-        const dot = document.createElement('div');
-        dot.className = 'dot' + (i === 1 ? ' active' : '');
-        dot.onclick = () => goToSlide(i);
-        dotsContainer.appendChild(dot);
-    }
-    function goToSlide(n) {
-        const prev = document.querySelector('.slide.active');
-        const next = document.querySelector('.slide[data-slide="' + n + '"]');
-        if (prev) prev.classList.remove('active');
-        if (next) { next.classList.add('active'); animateSlide(next); }
-        current = n;
-        updateNav();
-        if (n === 4) setTimeout(initMap, 100);
-    }
-    function changeSlide(dir) { let n = current + dir; if (n < 1) n = total; if (n > total) n = 1; goToSlide(n); }
-    function updateNav() {
-        document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i + 1 === current));
-        counter.textContent = current + ' / ' + total;
-    }
-    document.addEventListener('keydown', e => {
-        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); }
-        if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); }
+let current=1;
+const total=document.querySelectorAll('.slide').length;
+const dotsContainer=document.getElementById('dots');
+const counterEl=document.getElementById('counter');
+for(let i=1;i<=total;i++){const dot=document.createElement('div');dot.className='dot'+(i===1?' active':'');dot.onclick=()=>goToSlide(i);dotsContainer.appendChild(dot);}
+function goToSlide(n){const prev=document.querySelector('.slide.active');const next=document.querySelector('.slide[data-slide="'+n+'"]');if(prev)prev.classList.remove('active');if(next){next.classList.add('active');animateSlide(next);}current=n;updateNav();if(n===4)setTimeout(initMap,400);}
+function changeSlide(dir){let n=current+dir;if(n<1)n=total;if(n>total)n=1;goToSlide(n);}
+function updateNav(){document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i+1===current));counterEl.textContent=current+' / '+total;}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();changeSlide(1);}if(e.key==='ArrowLeft'){e.preventDefault();changeSlide(-1);}});
+let tX=0;document.addEventListener('touchstart',e=>{tX=e.touches[0].clientX;});document.addEventListener('touchend',e=>{const d=tX-e.changedTouches[0].clientX;if(Math.abs(d)>50)changeSlide(d>0?1:-1);});
+function animateSlide(slide){
+    slide.querySelectorAll('.reveal').forEach((el,i)=>{
+        el.style.transition='none';el.style.opacity='0';el.style.transform='translateY(18px)';el.offsetHeight;
+        const delay=i*0.07;el.style.transition='opacity 0.4s ease '+delay+'s, transform 0.4s ease '+delay+'s';
+        el.style.opacity='1';el.style.transform='translateY(0)';
     });
-    let touchStartX = 0;
-    document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
-    document.addEventListener('touchend', e => { const diff = touchStartX - e.changedTouches[0].clientX; if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1); });
-
-    /* ══════════════════ REVEAL ══════════════════ */
-    function animateSlide(slide) {
-        slide.querySelectorAll('.reveal').forEach((el, i) => {
-            el.style.transition = 'none';
-            el.style.opacity = '0';
-            el.style.transform = 'translateY(18px)';
-            el.offsetHeight;
-            const delay = i * 0.08;
-            el.style.transition = 'opacity 0.38s ease ' + delay + 's, transform 0.38s ease ' + delay + 's';
-            el.style.opacity = '1';
-            el.style.transform = 'translateY(0px)';
-        });
-        // Animate bars
-        setTimeout(() => {
-            slide.querySelectorAll('.bar-fill:not(.fill-init)').forEach((bar, i) => {
-                bar.classList.add('fill-init');
-                bar.style.width = '0%';
-                bar.style.transition = 'width 0.7s ease ' + (i * 0.1) + 's';
-                bar.offsetHeight;
-                bar.style.width = bar.dataset.width + '%';
-            });
-        }, 200);
-    }
-
-    /* ══════════════════ LEAFLET MAP ══════════════════ */
-    let mapInitialized = false;
-    let leafletMap = null;
-
-    function initMap() {
-        if (mapInitialized) return;
-        mapInitialized = true;
-        const container = document.getElementById('map-container');
-        container.style.width = '100%';
-        container.style.height = '100%';
-
-        leafletMap = L.map('map-container', { zoomControl: true, scrollWheelZoom: true }).setView([-33.458, -70.618], 12);
-
-        // Tile layer (CartoDB light style — fits institutional palette)
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
-            maxZoom: 19
-        }).addTo(leafletMap);
-
-        // Ñuñoa polygon (approximate boundary)
-        const nunoa = L.polygon([
-            [-33.435, -70.610], [-33.432, -70.580], [-33.440, -70.560],
-            [-33.455, -70.555], [-33.470, -70.565], [-33.475, -70.600],
-            [-33.468, -70.620], [-33.455, -70.625], [-33.440, -70.618]
-        ], {
-            color: '#0047BA', fillColor: '#2F7CE1', fillOpacity: 0.25,
-            weight: 3, dashArray: ''
-        }).addTo(leafletMap);
-        nunoa.bindPopup('<div style="font-family:Manrope,sans-serif;min-width:180px;"><div style="background:#0047BA;color:white;padding:6px 10px;margin:-13px -20px 8px;border-radius:4px 4px 0 0;font-weight:700;font-size:13px;">⭐ ÑUÑOA — SELECCIONADA</div><b style="color:#0047BA;">Canon:</b> ~0,310 UF/m²/mes<br><b style="color:#0047BA;">Vacancia:</b> ~5%<br><b style="color:#0047BA;">Perfil:</b> ABC1–C2<br><b style="color:#0047BA;">NOI edificio:</b> 66.793 UF/año<br><b style="color:#0047BA;">Valor activo:</b> 1.336 M UF<br><b style="color:#22c55e;">Estado:</b> Subvalorado –18,4%</div>');
-
-        // Estación Central polygon (approximate)
-        const ecentral = L.polygon([
-            [-33.448, -70.695], [-33.445, -70.670], [-33.455, -70.655],
-            [-33.470, -70.660], [-33.478, -70.680], [-33.472, -70.700],
-            [-33.460, -70.705]
-        ], {
-            color: '#2F7CE1', fillColor: '#2F7CE1', fillOpacity: 0.15,
-            weight: 2, dashArray: '6,4'
-        }).addTo(leafletMap);
-        ecentral.bindPopup('<div style="font-family:Manrope,sans-serif;min-width:160px;"><div style="background:#2F7CE1;color:white;padding:6px 10px;margin:-13px -20px 8px;border-radius:4px 4px 0 0;font-weight:700;font-size:13px;">ESTACIÓN CENTRAL</div><b>Canon:</b> ~0,230 UF/m²/mes<br><b>Vacancia:</b> ~6–8%<br><b>Perfil:</b> C2–C3<br><b>Saturación:</b> Alta (10,56% stock)<br><b>Puntaje:</b> 6,2/10</div>');
-
-        // Santiago Centro polygon (approximate)
-        const stgo = L.polygon([
-            [-33.430, -70.660], [-33.427, -70.640], [-33.435, -70.625],
-            [-33.450, -70.625], [-33.460, -70.635], [-33.458, -70.660],
-            [-33.445, -70.668]
-        ], {
-            color: '#55565A', fillColor: '#55565A', fillOpacity: 0.12,
-            weight: 2, dashArray: '4,4'
-        }).addTo(leafletMap);
-        stgo.bindPopup('<div style="font-family:Manrope,sans-serif;min-width:160px;"><div style="background:#55565A;color:white;padding:6px 10px;margin:-13px -20px 8px;border-radius:4px 4px 0 0;font-weight:700;font-size:13px;">SANTIAGO CENTRO</div><b>Canon:</b> ~0,240 UF/m²/mes<br><b>Vacancia:</b> ~5–7%<br><b>Perfil:</b> C2–C3 mixto<br><b>Saturación:</b> Muy alta (30,09% stock)<br><b>Puntaje:</b> 5,8/10</div>');
-
-        // Sector oriente highlight (Providencia, Las Condes, Vitacura zone)
-        const oriente = L.polygon([
-            [-33.415, -70.590], [-33.410, -70.540], [-33.425, -70.515],
-            [-33.445, -70.510], [-33.460, -70.530], [-33.462, -70.570],
-            [-33.450, -70.595]
-        ], {
-            color: '#0047BA', fillColor: '#04C9FB', fillOpacity: 0.08,
-            weight: 1.5, dashArray: '8,5'
-        }).addTo(leafletMap);
-        oriente.bindPopup('<div style="font-family:Manrope,sans-serif;min-width:160px;"><div style="background:linear-gradient(90deg,#0047BA,#04C9FB);color:white;padding:6px 10px;margin:-13px -20px 8px;border-radius:4px 4px 0 0;font-weight:700;font-size:13px;">ZONA ORIENTE (Prime)</div><b>Canon:</b> 0,397 UF/m²/mes<br><b>Ticket:</b> UF 23,8/unidad<br><b>Superficie media:</b> 61,4 m²<br><b>Perfil:</b> ABC1 premium</div>');
-
-        // Central marker for Ñuñoa
-        const nunoa_icon = L.divIcon({
-            className: '',
-            html: '<div style="background:#0047BA;color:white;border:3px solid white;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 3px 12px rgba(0,71,186,0.45);font-family:Manrope,sans-serif;">⭐</div>',
-            iconSize: [44, 44], iconAnchor: [22, 22]
-        });
-        L.marker([-33.455, -70.588], { icon: nunoa_icon }).addTo(leafletMap)
-            .bindPopup('<div style="font-family:Manrope,sans-serif;font-weight:700;color:#0047BA;">Ñuñoa — Centro</div><div style="font-size:12px;color:#55565A;">Zona seleccionada · Mayor potencial 2H2026</div>');
-
-        // Metro stations (some key ones)
-        const metroIcon = L.divIcon({
-            className: '',
-            html: '<div style="background:#E53E3E;color:white;border-radius:4px;padding:2px 5px;font-size:0.65rem;font-weight:700;box-shadow:0 2px 6px rgba(229,62,62,0.4);font-family:Manrope,sans-serif;">M</div>',
-            iconSize: [22, 18], iconAnchor: [11, 9]
-        });
-
-        const stations = [
-            { pos: [-33.4569, -70.5988], name: 'Ñuñoa (L4)' },
-            { pos: [-33.4494, -70.6183], name: 'Salvador (L1)' },
-            { pos: [-33.4631, -70.6137], name: 'Irarrazaval (L4)' },
-            { pos: [-33.4445, -70.6532], name: 'Central (L1/L2)' },
-            { pos: [-33.4509, -70.6697], name: 'Estación Central (L1)' },
-        ];
-        stations.forEach(s => {
-            L.marker(s.pos, { icon: metroIcon }).addTo(leafletMap).bindTooltip(s.name, { permanent: false, direction: 'top' });
-        });
-
-        // Scale and attribution already handled by Leaflet defaults
-        setTimeout(() => { leafletMap.invalidateSize(); }, 200);
-    }
-
-    /* ══════════════════ INITIAL SLIDE ══════════════════ */
-    animateSlide(document.querySelector('.slide.active'));
-    document.getElementById('counter').textContent = '1 / ' + total;
+    animateEffects(slide);
+}
+function animateEffects(slide){
+    slide.querySelectorAll('[data-count]:not(.counted)').forEach(el=>{
+        el.classList.add('counted');
+        const target=parseInt(el.dataset.count);
+        const suffix=el.dataset.suffix||'',prefix=el.dataset.prefix||'';
+        let cur=0;const step=target/60;
+        const t=setInterval(()=>{cur+=step;if(cur>=target){cur=target;clearInterval(t);}el.textContent=prefix+Math.round(cur).toLocaleString('es-CL')+suffix;},20);
+    });
+    slide.querySelectorAll('.bar-fill:not(.fill-init)').forEach((bar,i)=>{
+        bar.classList.add('fill-init');bar.style.width='0%';
+        bar.style.transition='width 0.7s ease '+(i*0.1)+'s';bar.offsetHeight;bar.style.width=bar.dataset.width+'%';
+    });
+}
+let mapInited=false;
+function initMap(){
+    if(mapInited)return;mapInited=true;
+    const map=L.map('map',{zoomControl:true,scrollWheelZoom:false}).setView([-33.465,-70.630],12);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CartoDB',subdomains:'abcd',maxZoom:19}).addTo(map);
+    L.polygon([[-33.448,-70.617],[-33.440,-70.585],[-33.455,-70.572],[-33.478,-70.574],[-33.484,-70.600],[-33.472,-70.618]],{color:'#0047BA',fillColor:'#0047BA',fillOpacity:0.32,weight:2.5}).addTo(map).bindPopup('<b style="color:#0047BA">⭐ Ñuñoa — SELECCIONADA</b><br>Canon: 0,310 UF/m²/mes<br>Vacancia: 4,5%<br>Precio nuevos: ~78 UF/m²<br><span style="color:#22A84A;font-weight:700;">Cap Rate 4,8%–5,5%</span>');
+    L.polygon([[-33.455,-70.695],[-33.448,-70.660],[-33.466,-70.650],[-33.480,-70.656],[-33.488,-70.690],[-33.472,-70.702]],{color:'#2F7CE1',fillColor:'#2F7CE1',fillOpacity:0.22,weight:2}).addTo(map).bindPopup('<b style="color:#2F7CE1">Estación Central</b><br>Canon: 0,230 UF/m²/mes<br>Vacancia: 6,8%<br>Precio nuevos: ~52 UF/m²');
+    L.polygon([[-33.435,-70.660],[-33.428,-70.635],[-33.440,-70.620],[-33.458,-70.625],[-33.460,-70.655],[-33.448,-70.665]],{color:'#55565A',fillColor:'#55565A',fillOpacity:0.18,weight:2}).addTo(map).bindPopup('<b style="color:#55565A">Santiago Centro</b><br>Canon: 0,250 UF/m²/mes<br>Vacancia: 5,9%<br>Precio nuevos: ~60 UF/m²');
+    L.polygon([[-33.420,-70.580],[-33.412,-70.545],[-33.430,-70.530],[-33.452,-70.540],[-33.458,-70.568],[-33.440,-70.580]],{color:'#04C9FB',fillColor:'#04C9FB',fillOpacity:0.15,weight:1.5}).addTo(map).bindPopup('<b style="color:#04C9FB">Zona Oriente (ref.)</b><br>Providencia / Las Condes<br>Canon: ~0,350–0,420 UF/m²/mes');
+    const mIcon=L.divIcon({html:'<div style="width:11px;height:11px;background:#FDD902;border:2px solid #333;border-radius:50%;"></div>',iconSize:[11,11],className:''});
+    [[-33.452,-70.600,'Irarrázaval'],[-33.458,-70.585,'Ñuñoa'],[-33.472,-70.575,'Macul'],[-33.462,-70.678,'Estación Central'],[-33.440,-70.641,'Universidad de Chile'],[-33.437,-70.632,'Baquedano']].forEach(e=>L.marker([e[0],e[1]],{icon:mIcon}).addTo(map).bindPopup('Metro: '+e[2]));
+    const nIcon=L.divIcon({html:'<div style="background:#0047BA;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:5px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,71,186,0.4);">⭐ Ñuñoa</div>',className:''});
+    L.marker([-33.462,-70.595],{icon:nIcon}).addTo(map);
+}
+document.addEventListener('mousemove',e=>{const s=document.querySelector('.mouse-spotlight');if(s)s.style.background='radial-gradient(600px circle at '+e.clientX+'px '+e.clientY+'px, rgba(47,124,225,0.05), transparent 40%)';});
+window.initParticles=function(canvas,opts){
+    if(!canvas)return;
+    const ctx=canvas.getContext('2d');canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;
+    const count=opts.count||40;let mx=-1000,my=-1000;
+    const particles=Array.from({length:count},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-0.5)*0.25,vy:(Math.random()-0.5)*0.25,size:Math.random()*2+0.6,alpha:Math.random()*0.18+0.05}));
+    if(opts.interactive){canvas.addEventListener('mousemove',e=>{const r=canvas.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;});canvas.addEventListener('mouseleave',()=>{mx=-1000;my=-1000;});}
+    (function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);particles.forEach(p=>{const dx=p.x-mx,dy=p.y-my,dist=Math.sqrt(dx*dx+dy*dy);if(dist<100){const f=(100-dist)/100*1.5;p.vx+=(dx/dist)*f*0.08;p.vy+=(dy/dist)*f*0.08;}p.vx*=0.985;p.vy*=0.985;p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle='rgba(47,124,225,'+p.alpha+')';ctx.fill();});requestAnimationFrame(animate);})();
+};
+document.querySelectorAll('.particle-canvas').forEach(c=>initParticles(c,{interactive:true,count:40}));
+animateSlide(document.querySelector('.slide.active'));
 </script>
 </body>
 </html>
